@@ -1,0 +1,15 @@
+node_modules/
+data/
+*.sicherung
+*.sicherung.tmp
+.env*
+!.env.example
+coverage/
+.superpowers/
+.svelte-kit/
+build/
+test-results/
+dist/
+*.versiegelt
+*.versiegelt.tmp
+*.pem

@@ -1,0 +1,6 @@
+# Only for one computer: compose reads this file by itself, unless files are named with -f or COMPOSE_FILE, as on a server.
+# There the port must stay shut, because the web server believes the address that the proxy gives it.
+services:
+  web:
+    # Never without the address in front: Docker opens ports past the firewall.
+    ports: ["127.0.0.1:5173:3000"]

@@ -1,0 +1,105 @@
+# Everything that can be checked without a person. A newer push ends the run before it.
+# While the repository is private the minutes of GitHub are counted, so everything runs on a computer of our own then. A
+# public one goes back to GitHub by itself. That is no protection: a pull request brings its own copy of this file and can
+# ask for our computer. Only the group of the runners keeps strangers out, so it must allow nothing but the private repository.
+# The browser takes most of the time, so a push to main goes without it: the pull request had it.
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Before a release, see release.yml.
+  workflow_call:
+    inputs:
+      browser:
+        type: boolean
+        default: true
+permissions: {}
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Our own computer has an old processor, see tests/limit.ts.
+  SLOW_COMPUTER: ${{ github.event.repository.private && '1' || '' }}
+
+jobs:
+  code:
+    name: Typen, Tests, Bau
+    runs-on: ${{ github.event.repository.private && 'fitsune-ci' || 'ubuntu-26.04' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: ${{ github.event.repository.private && '' || 'npm' }}
+      - run: npm ci
+      - run: npm audit --omit=dev
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  browser:
+    name: Browser ${{ matrix.part }} von 8
+    # In a run for a release this is a push, too, but only that one has inputs.
+    # While the repository is private the minutes are counted, and Dependabot opens several at once: they go without it.
+    if: (github.event_name != 'push' || inputs.browser) && !(github.actor == 'dependabot[bot]' && github.event.repository.private)
+    runs-on: ${{ github.event.repository.private && 'fitsune-ci' || 'ubuntu-26.04' }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: ${{ github.event.repository.private && '' || 'npm' }}
+      - run: npm ci
+      # Microsoft Edge is there already. A test that only passes the second time is named at the end.
+      - run: npx playwright test --workers=1 --retries=1 --trace=retain-on-failure --shard="$PART/8"
+        env:
+          PART: ${{ matrix.part }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-${{ matrix.part }}
+          path: test-results
+          retention-days: 7
+
+  container:
+    name: Container mit ${{ matrix.engine }}
+    runs-on: ${{ github.event.repository.private && 'fitsune-container' || 'ubuntu-26.04' }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      # Without root, as docs/betrieb/d-container-server.md says.
+      - if: matrix.engine == 'podman'
+        run: |
+          [ "$(sysctl -n net.ipv4.ip_unprivileged_port_start)" -le 80 ] || sudo sysctl net.ipv4.ip_unprivileged_port_start=80
+          systemctl --user start podman.socket
+      - run: node tools/try-containers.ts "$ENGINE"
+        env:
+          ENGINE: ${{ matrix.engine }}

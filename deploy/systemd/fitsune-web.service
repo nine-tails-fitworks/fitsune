@@ -1,0 +1,36 @@
+# See fitsune-umbau.service.
+[Unit]
+Description=Fitsune: web server
+Requires=fitsune-umbau.service
+After=fitsune-umbau.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=fitsune
+Group=fitsune
+WorkingDirectory=/opt/fitsune
+EnvironmentFile=/etc/fitsune/env
+Environment=NODE_ENV=production DATA_DIR=/var/lib/fitsune HOST=127.0.0.1 PORT=3000 ADDRESS_HEADER=x-real-ip SHUTDOWN_TIMEOUT=5
+ExecStart=/usr/bin/node build
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+MemoryMax=1G
+# It only reads the game data. The backups in that folder still hold accounts that are deleted.
+TemporaryFileSystem=/var/lib/fitsune:ro
+BindReadOnlyPaths=/var/lib/fitsune/sde
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+# On a server whose own proxy has the certificate, on top of compose.yaml and compose.override.yaml, see docs/betrieb/proxy.en.md:
+#   COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.proxy.yaml
+services:
+  web:
+    environment:
+      # The proxy must set it anew for every request. Otherwise visitors choose the address that the limits count.
+      ADDRESS_HEADER: x-real-ip

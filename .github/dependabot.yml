@@ -1,0 +1,41 @@
+# A new version waits 7 days, so that a bad one is found before it gets here. Repairs of known holes come at once.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      tools:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # These change together and by hand.
+      - dependency-name: "@eveshipfit/*"
+        update-types: ["version-update:semver-major"]
+      # Goes with the Node that runs Fitsune.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      - dependency-name: "*node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      # A new major version cannot read the files of the old one.
+      - dependency-name: "*postgres"
+        update-types: ["version-update:semver-major"]

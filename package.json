@@ -1,0 +1,66 @@
+{
+  "name": "fitsune",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "imports": {
+    "#bench-words": {
+      "browser": "./src/lib/bench/words.browser.ts",
+      "default": "./src/lib/bench/words.ts"
+    }
+  },
+  "scripts": {
+    "dev": "node tools/dev.ts",
+    "build": "vite build",
+    "start": "node tools/start.ts",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "typecheck": "svelte-kit sync && svelte-check --fail-on-warnings",
+    "setup": "node tools/server.ts setup",
+    "web": "node --env-file-if-exists=.env --input-type=module -e \"process.env.HOST ??= '127.0.0.1'; await import('./build/index.js')\"",
+    "package": "node tools/package.ts",
+    "fit": "node --env-file-if-exists=.env tools/fit.ts",
+    "ai:trial": "node --env-file-if-exists=.env tools/ai-trial.ts",
+    "owner:confirm": "node --env-file-if-exists=.env tools/confirm-owner.ts",
+    "access": "node --env-file-if-exists=.env tools/access.ts",
+    "backup": "node --env-file-if-exists=.env tools/backup.ts",
+    "backup:list": "node --env-file-if-exists=.env tools/backup.ts list",
+    "backup:restore": "node tools/backup.ts restore",
+    "db:migrate": "node --env-file-if-exists=.env src/lib/server/migrate.ts",
+    "sso:facts": "node --env-file-if-exists=.env tools/sso-facts.ts",
+    "tokens:rotate": "node --env-file-if-exists=.env tools/rotate-token-key.ts",
+    "worker": "node --env-file-if-exists=.env src/worker/main.ts",
+    "sde:update": "node --env-file-if-exists=.env src/worker/sde-update.ts update",
+    "sde:rollback": "node --env-file-if-exists=.env src/worker/sde-update.ts rollback",
+    "sde:status": "node --env-file-if-exists=.env src/worker/sde-update.ts status"
+  },
+  "dependencies": {
+    "@eveshipfit/dogma-engine": "16.0.0",
+    "@eveshipfit/sde": "14.3857798.0",
+    "@eveshipfit/sde-loader": "4.1.0",
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@sveltejs/adapter-node": "6.0.8",
+    "@sveltejs/kit": "3.7.0",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "jose": "6.3.1",
+    "postgres": "4.3.0",
+    "svelte": "5.63.0",
+    "vite": "8.4.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@types/node": "24.19.5",
+    "svelte-check": "4.8.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

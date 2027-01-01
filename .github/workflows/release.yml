@@ -1,0 +1,159 @@
+# A tag like v0.1.0 makes the draft of a release. Publishing it is up to the owner.
+# Before the tag: the version in package.json, and a date behind it in CHANGELOG.md.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  notizen:
+    name: Fassung und Notizen
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # A tag that was moved must not replace the image of a release that is out. A draft is not seen here.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "The release $GITHUB_REF_NAME exists already. Take a new version."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      # First of all, because a wrong tag should not cost an hour.
+      - run: |
+          node tools/release-notes.ts "$GITHUB_REF_NAME" > notizen.md
+          npm sbom --package-lock-only --omit=dev --sbom-format=cyclonedx > "fitsune-${GITHUB_REF_NAME#v}.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notizen
+          path: |
+            notizen.md
+            fitsune-*.cdx.json
+          if-no-files-found: error
+
+  pruefen:
+    needs: notizen
+    uses: ./.github/workflows/pruefen.yml
+    permissions:
+      contents: read
+
+  pakete:
+    name: Paket für ${{ matrix.system }}
+    needs: pruefen
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      matrix:
+        system: [windows-2025, ubuntu-26.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache here: what goes into a release comes from the registry, checked against the lock file.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build
+      - run: npm run package
+      # GitHub has this only for public repositories.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/fitsune-*.zip
+            dist/fitsune-*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paket-${{ matrix.system }}
+          path: dist/fitsune-*
+          if-no-files-found: error
+
+  bild:
+    name: Containerbild für ${{ matrix.arch }}
+    needs: pruefen
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, system: ubuntu-26.04 }
+          - { arch: arm64, system: ubuntu-26.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build -f Containerfile --provenance=false --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=${GITHUB_REF_NAME#v}" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
+            -t "$image:${GITHUB_REF_NAME#v}-$ARCH" .
+
+  entwurf:
+    name: Entwurf
+    needs: [notizen, pakete, bild]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: alles
+          merge-multiple: true
+      # One name for both kinds of processors. No "latest": that would reach people before the owner has published anything.
+      - id: bild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-arm64"
+          digest="$(docker buildx imagetools inspect "$image:$version" --format '{{.Manifest.Digest}}')"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.bild.outputs.name }}
+          subject-digest: ${{ steps.bild.outputs.digest }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.bild.outputs.name }}@${{ steps.bild.outputs.digest }}
+        run: |
+          cd alles
+          sha256sum -c fitsune-*.sha256
+          printf '\nContainer image: `%s`\n' "$IMAGE" >> notizen.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Fitsune ${GITHUB_REF_NAME#v}" --notes-file notizen.md fitsune-*

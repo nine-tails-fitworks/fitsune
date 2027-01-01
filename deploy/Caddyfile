@@ -1,0 +1,54 @@
+# The proxy in front of Fitsune, for compose.server.yaml and for a server without containers. DOMAIN comes from .env,
+# UPSTREAM only without containers: 127.0.0.1:3000.
+{
+	admin off
+	# The one log for requests and errors. A query can carry a login code, and headers carry cookies and that code, too.
+	log default {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers delete
+				request>remote_ip ip_mask 24 48
+				request>client_ip ip_mask 24 48
+				request>remote_port delete
+				resp_headers delete
+			}
+		}
+	}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+	}
+}
+
+{$DOMAIN} {
+	log
+	# Fitsune itself takes at most 512 KB.
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy {$UPSTREAM:web:3000} {
+		# Replaces what the visitor has sent under this name. ADDRESS_HEADER=x-real-ip makes Fitsune read it.
+		header_up X-Real-IP {remote_host}
+		header_up -Forwarded
+	}
+	# For answers of Caddy itself. Those of Fitsune have their own, see src/hooks.server.ts.
+	handle_errors {
+		header {
+			strict-transport-security "max-age=31536000"
+			referrer-policy "same-origin"
+			x-content-type-options "nosniff"
+			cross-origin-opener-policy "same-origin"
+			permissions-policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+			content-security-policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+			cache-control "no-store"
+			content-type "text/html; charset=utf-8"
+		}
+		respond `<!doctype html><html lang="de"><meta charset="utf-8"><title>Fitsune</title><p>Fitsune ist gerade nicht erreichbar ({err.status_code}). Versuche es gleich noch einmal.</p></html>` {err.status_code}
+	}
+}

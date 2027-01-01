@@ -1,0 +1,35 @@
+# See fitsune-umbau.service.
+[Unit]
+Description=Fitsune: daily backup
+Requires=fitsune-umbau.service
+After=fitsune-umbau.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=fitsune
+Group=fitsune
+WorkingDirectory=/opt/fitsune
+EnvironmentFile=/etc/fitsune/env
+Environment=NODE_ENV=production DATA_DIR=/var/lib/fitsune
+ExecStart=/usr/bin/node tools/server.ts backup-daily
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+MemoryMax=1G
+StateDirectory=fitsune
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

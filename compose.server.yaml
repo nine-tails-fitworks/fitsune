@@ -1,0 +1,44 @@
+# On a server, on top of compose.yaml: Caddy in front, with a certificate of its own from Let's Encrypt.
+#   docker compose -f compose.yaml -f compose.server.yaml up -d
+services:
+  web:
+    environment:
+      # deploy/Caddyfile sets it anew for every request. The port of the web server is open to nobody else: never add
+      # compose.override.yaml here.
+      ADDRESS_HEADER: x-real-ip
+    networks: [intern, aussen, vorne]
+
+  caddy:
+    # 2.11.9-alpine
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      DOMAIN: ${DOMAIN:?missing in .env, for example fits.example.org}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - zertifikate:/data
+      - caddy:/config
+    networks: [vorne]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+    depends_on: [web]
+
+networks:
+  vorne:
+    # Otherwise all visitors with IPv6 come from the address of Docker itself and share one limit.
+    enable_ipv6: true
+
+volumes:
+  zertifikate:
+  caddy:

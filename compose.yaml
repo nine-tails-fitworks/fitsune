@@ -1,0 +1,152 @@
+# Fitsune with Docker or Podman. For one computer, where only this computer reaches http://localhost:5173. Compose reads
+# compose.override.yaml by itself then, which opens that port.
+#   docker compose up -d            podman compose up -d
+# On a server together with the proxy:
+#   docker compose -f compose.yaml -f compose.server.yaml up -d
+# The settings are in .env beside this file. How to make it: docs/betrieb/README.md
+name: fitsune
+
+x-app: &app
+  image: ${FITSUNE_IMAGE:-localhost/fitsune:latest}
+  build:
+    context: .
+    dockerfile: Containerfile
+  read_only: true
+  tmpfs:
+    - /tmp:size=256m,mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 1g
+  pids_limit: 200
+  stop_grace_period: 20s
+  restart: always
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 20m
+
+# Owns the tables and is the administrator of the database. Only for "migrate" and for putting a backup back.
+x-owner-url: &owner-url postgres://fitsune:${POSTGRES_PASSWORD:?missing in .env, see docs/betrieb/README.md}@db:5432/fitsune
+# Reads and writes rows, nothing else. "migrate" makes it, see src/lib/server/rights.ts.
+x-app-url: &app-url postgres://fitsune_app:${POSTGRES_APP_PASSWORD:?missing in .env, see docs/betrieb/README.md}@db:5432/fitsune
+
+services:
+  db:
+    # 18.7-trixie
+    image: docker.io/library/postgres:18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    user: postgres
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=1m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_USER: fitsune
+      POSTGRES_DB: fitsune
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env, see docs/betrieb/README.md}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    volumes:
+      - datenbank:/var/lib/postgresql
+    networks: [intern]
+    shm_size: 128m
+    mem_limit: 1g
+    pids_limit: 200
+    stop_grace_period: 60s
+    restart: always
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fitsune", "-d", "fitsune"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Runs once at each start, before anybody else uses the database, and backs it up before it changes anything.
+  migrate:
+    <<: *app
+    command: [node, tools/server.ts, migrate]
+    restart: "no"
+    environment:
+      DATABASE_URL: *owner-url
+      DATABASE_APP_ROLE: fitsune_app
+      DATABASE_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?missing in .env, see docs/betrieb/README.md}
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:-}
+      BACKUP_SEALED_DIR: /versiegelt
+    volumes:
+      - daten:/data
+      - sicherungen:/data/sicherung
+      - versiegelt:/versiegelt
+    networks: [intern]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck: { disable: true }
+
+  web:
+    <<: *app
+    env_file: .env
+    environment:
+      # .env has it, and it is not for this one.
+      POSTGRES_PASSWORD: ""
+      DATABASE_URL: *app-url
+      DATA_DIR: /data
+      # A proxy of its own network names the visitor, see compose.server.yaml. Alone there is none.
+      ADDRESS_HEADER: ""
+    volumes:
+      - daten:/data:ro
+    networks: [intern, aussen]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: [node, src/worker/main.ts]
+    env_file: .env
+    environment:
+      # .env has it, and it is not for this one.
+      POSTGRES_PASSWORD: ""
+      DATABASE_URL: *app-url
+      DATA_DIR: /data
+      # It only looks whether the backups come, see src/lib/server/alert.ts.
+      BACKUP_DIR: ""
+      BACKUP_SEALED_DIR: /versiegelt
+    volumes:
+      - daten:/data
+      - sicherungen:/data/sicherung:ro
+      - versiegelt:/versiegelt:ro
+    networks: [intern, aussen]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck: { disable: true }
+
+  # Once a day. Has no way out: whoever takes the sealed files elsewhere fetches them, see docs/betrieb/sicherung.md.
+  backup:
+    <<: *app
+    command: [node, tools/server.ts, backup-daily]
+    environment:
+      DATABASE_URL: *app-url
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:-}
+      BACKUP_SEALED_DIR: /versiegelt
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - sicherungen:/data/sicherung
+      - versiegelt:/versiegelt
+    networks: [intern]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck: { disable: true }
+
+networks:
+  # Nobody gets in from outside, and the database does not get out.
+  intern:
+    internal: true
+  aussen:
+
+volumes:
+  datenbank:
+  daten:
+  # Of its own, because the web server reads the one above. Backups still hold accounts that are deleted.
+  sicherungen:
+  versiegelt:

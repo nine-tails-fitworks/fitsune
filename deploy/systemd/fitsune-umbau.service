@@ -1,0 +1,35 @@
+# Brings the database up to date before the others start, with a backup before each change.
+# All four files go to /etc/systemd/system/. How to set it up: docs/betrieb/e-server-ohne-container.md
+[Unit]
+Description=Fitsune: database migration
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=fitsune
+Group=fitsune
+WorkingDirectory=/opt/fitsune
+EnvironmentFile=/etc/fitsune/env
+# The login that owns the tables. The others never see it. What is in here wins.
+EnvironmentFile=/etc/fitsune/umbau
+Environment=NODE_ENV=production DATA_DIR=/var/lib/fitsune
+ExecStart=/usr/bin/node tools/server.ts migrate
+StateDirectory=fitsune
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

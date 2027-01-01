@@ -1,0 +1,16 @@
+# Everything stays out that is not named here, so that no secret ever gets into an image by accident.
+*
+!LICENSE
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!vite.config.ts
+!src
+!static
+!tools
+# Also inside of those.
+**/.env*
+**/node_modules
+**/*.sicherung
+**/*.versiegelt

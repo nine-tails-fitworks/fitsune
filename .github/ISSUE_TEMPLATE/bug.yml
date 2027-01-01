@@ -1,0 +1,31 @@
+name: Bug
+description: Something is broken or a number is wrong. German is fine, too.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out `.env`, tokens and links that contain `code=`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also say what you expected, and the error number if the page shows one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: Fit as EFT
+      description: For wrong numbers, together with the value in the game.
+      render: text
+  - type: input
+    id: where
+    attributes:
+      label: Browser, system and how you run Fitsune
+      placeholder: Edge on Windows 11, npm run dev
