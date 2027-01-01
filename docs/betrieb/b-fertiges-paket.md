@@ -2,7 +2,7 @@
 
 *[English](b-fertiges-paket.en.md)*
 
-Für dich allein. Alles ist drin, du installierst nichts. Die Pakete kommen mit der ersten Veröffentlichung. Ist die Seite unten noch leer, nimm [Weg A](a-eigener-rechner.md).
+Für dich allein. Alles ist drin, du installierst nichts.
 
 ## Einrichten
 
@@ -17,11 +17,11 @@ Für dich allein. Alles ist drin, du installierst nichts. Die Pakete kommen mit 
 2. Prüfe, ob die Datei heil angekommen ist. Neben ihr liegt eine mit der Endung `.sha256`. Beide Zahlen müssen gleich sein:
 
    ```powershell
-   Get-FileHash .\fitsune-1.0.0-windows-x64.zip      # Windows
+   Get-FileHash .\fitsune-0.1.0-windows-x64.zip      # Windows
    ```
    ```bash
-   sha256sum fitsune-1.0.0-linux-x64.tar.gz          # Linux
-   shasum -a 256 fitsune-1.0.0-macos-arm64.tar.gz    # macOS
+   sha256sum fitsune-0.1.0-linux-x64.tar.gz          # Linux
+   shasum -a 256 fitsune-0.1.0-macos-arm64.tar.gz    # macOS
    ```
 
    Die Zahl zeigt nur, dass die Datei ganz ist. Ob GitHub das Paket aus diesem Quelltext gebaut hat, prüfst du mit dem Programm [`gh`](https://cli.github.com): `gh attestation verify <Datei> --repo nine-tails-fitworks/fitsune`.

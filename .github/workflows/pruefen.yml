@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Our own computer has an old processor, see tests/limit.ts.
-  SLOW_COMPUTER: ${{ github.event.repository.private && '1' || '' }}
+  # Our own computer has an old processor and GitHub shares its ones with others, see tests/limit.ts.
+  SLOW_COMPUTER: '1'
 
 jobs:
   code:

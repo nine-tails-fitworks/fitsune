@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Werkstatt für EVE-Online-Fittings im Browser. Du kannst sie selbst starten, für dich allein oder für deine Corp: [so geht es](docs/betrieb/README.md). Eine fertige Fassung gibt es noch nicht. Die Oberfläche gibt es auf Deutsch und Englisch. Das geht schon:
+Werkstatt für EVE-Online-Fittings im Browser. Du kannst sie selbst starten, für dich allein oder für deine Corp: [so geht es](docs/betrieb/README.md). Fertige Pakete liegen bei den [Veröffentlichungen](https://github.com/nine-tails-fitworks/fitsune/releases). Die Oberfläche gibt es auf Deutsch und Englisch. Das geht schon:
 
 - Fits bauen und die Werte sofort sehen, mit den Slots als Ring um das Schiff oder als Liste
 - Munition vergleichen, gegen ein Ziel und auf einen Abstand

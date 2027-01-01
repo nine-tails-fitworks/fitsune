@@ -13,7 +13,7 @@ Fitsune is a program you run yourself, on your computer or on a server. Its page
 | [E. Server without containers](e-server-ohne-container.en.md) | like D, if you prefer systemd | Linux with PostgreSQL and Caddy |
 | [F. Home server, friends only](f-privates-netz.en.md) | nothing on the public internet | a private network such as Tailscale |
 
-**Not sure?** Take B if only you use it, and D if others should join. The packages for B come with the first release. Take A until then.
+**Not sure?** Take B if only you use it, and D if others should join.
 
 ## True for every way
 

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const SYSTEMS: Partial<Record<NodeJS.Platform, string>> = { win32: 'windows', linux: 'linux', darwin: 'macos' };
 /** Everything of the project that runs or explains. Never .env and never data. */
-const FILES = ['build', 'src/lib', 'src/worker', 'tools', 'docs/betrieb', 'docs/eve-app-einrichten.md', 'docs/ki-einrichten.md', 'docs/zugang.md', 'package.json', 'package-lock.json', '.npmrc', '.env.example', 'README.md', 'README.de.md', 'LICENSE', 'Fitsune starten.cmd', 'fitsune.sh'];
+const FILES = ['build', 'src/lib', 'src/worker', 'tools', 'docs/betrieb', 'docs/eve-app-einrichten.md', 'docs/ki-einrichten.md', 'docs/ki-einrichten.en.md', 'docs/zugang.md', 'docs/zugang.en.md', 'docs/bilder', 'static/favicon.svg', 'package.json', 'package-lock.json', '.npmrc', '.env.example', 'README.md', 'README.de.md', 'CHANGELOG.md', 'SECURITY.md', 'LICENSE', 'Fitsune starten.cmd', 'fitsune.sh'];
 
 async function main(): Promise<void> {
   process.chdir(fileURLToPath(new URL('..', import.meta.url)));

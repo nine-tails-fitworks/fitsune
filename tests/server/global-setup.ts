@@ -31,7 +31,7 @@ export default async function setup(project: TestProject) {
 
 export async function buildApp(): Promise<void> {
   // Vitest sets NODE_ENV=test, which would produce a development build.
-  await promisify(execFile)(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], {
+  await promisify(execFile)(process.execPath, ['-e', "import('./tools/start.ts').then(({ buildApp }) => buildApp()).then(() => process.exit())"], {
     env: { ...process.env, NODE_ENV: 'production' },
     maxBuffer: 10 * 1024 * 1024,
   });

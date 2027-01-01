@@ -2,7 +2,7 @@
 
 *[Deutsch](b-fertiges-paket.md)*
 
-Just for you. Everything is inside, you install nothing. The packages come with the first release. If the page below is still empty, take [way A](a-eigener-rechner.en.md).
+Just for you. Everything is inside, you install nothing.
 
 ## Set it up
 
@@ -17,11 +17,11 @@ Just for you. Everything is inside, you install nothing. The packages come with 
 2. Check that the file arrived whole. Beside it is one that ends in `.sha256`. Both numbers must be the same:
 
    ```powershell
-   Get-FileHash .\fitsune-1.0.0-windows-x64.zip      # Windows
+   Get-FileHash .\fitsune-0.1.0-windows-x64.zip      # Windows
    ```
    ```bash
-   sha256sum fitsune-1.0.0-linux-x64.tar.gz          # Linux
-   shasum -a 256 fitsune-1.0.0-macos-arm64.tar.gz    # macOS
+   sha256sum fitsune-0.1.0-linux-x64.tar.gz          # Linux
+   shasum -a 256 fitsune-0.1.0-macos-arm64.tar.gz    # macOS
    ```
 
    The number only shows that the file is whole. Whether GitHub built the package from this source, you check with the program [`gh`](https://cli.github.com): `gh attestation verify <file> --repo nine-tails-fitworks/fitsune`.

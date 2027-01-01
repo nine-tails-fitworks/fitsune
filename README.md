@@ -4,7 +4,7 @@
 
 A fitting workshop for EVE Online that runs in your browser. You build a fit, see its values at once, find out what it costs and share it with your corporation.
 
-You can run it yourself, alone or for your corporation. There is no release yet. It speaks German and English.
+You can run it yourself, alone or for your corporation. It speaks German and English.
 
 ![The workbench with a Hurricane: slots around the ship, values and cost beside it](docs/bilder/werkbank.png)
 
@@ -68,7 +68,7 @@ To use it with the real EVE, pick one of these ways:
 | Way | For whom |
 |---|---|
 | [On your computer](docs/betrieb/a-eigener-rechner.en.md) | just you, with `npm start` |
-| [Finished package](docs/betrieb/b-fertiges-paket.en.md) | just you, without Node, once there is a release |
+| [Finished package](docs/betrieb/b-fertiges-paket.en.md) | just you, with nothing to install |
 | [Containers on your computer](docs/betrieb/c-container-rechner.en.md) | just you, with Docker or Podman |
 | [Containers on a server](docs/betrieb/d-container-server.en.md) | your corporation, your alliance or everybody |
 | [Server without containers](docs/betrieb/e-server-ohne-container.en.md) | Linux with systemd, PostgreSQL and Caddy |

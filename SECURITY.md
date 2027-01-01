@@ -6,7 +6,7 @@ Write what an attacker could do, the steps to repeat it and the version or commi
 
 Try it only on a copy that you run yourself. `npm run dev` starts one with a fake EVE.
 
-Fixes go into the newest state of `main`. There is no release yet, so older states get none.
+Fixes go into `main` and the next release. Older releases get none.
 
 Is one server the problem and not the code? Then write to whoever runs it.
 

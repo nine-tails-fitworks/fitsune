@@ -47,6 +47,12 @@ test('a tag that has a release already ends before anything is published', () =>
   for (const job of others) expect(job).toMatch(/^    needs: /m);
 });
 
+test('a release started by hand is a rehearsal: what may write asks for a tag first', () => {
+  for (const job of jobsOf(files.find(({ name }) => name === 'release.yml')!.text)) {
+    if (/: write/.test(job)) expect(job).toMatch(/github\.ref_type == 'tag'|"\$GITHUB_REF_TYPE" = tag/);
+  }
+});
+
 test('every job ends by itself', () => {
   for (const { name, text } of files) for (const job of jobsOf(text)) if (job.includes('runs-on:')) expect(job, name).toContain('timeout-minutes:');
 });

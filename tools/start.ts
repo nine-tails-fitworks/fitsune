@@ -20,10 +20,15 @@ async function build(): Promise<void> {
   const times = await Promise.all(['vite.config.ts', 'package-lock.json', ...folders.flat()].map((path) => stat(path).then(({ mtimeMs }) => mtimeMs)));
   if (times.every((time) => time < built)) return;
   console.log('Fitsune wird gebaut. Das dauert beim ersten Mal und nach jeder Aktualisierung etwa eine Minute.');
-  const { build } = await import('vite');
+  await buildApp();
+}
+
+/** The same as "vite build": its function `build` leaves out the steps of SvelteKit 3. The tests build with this, too. */
+export async function buildApp(): Promise<void> {
+  const { createBuilder } = await import('vite');
   // Otherwise vite makes a build for development of whatever is set here.
   process.env.NODE_ENV = 'production';
-  await build({ logLevel: 'error' });
+  await (await createBuilder({ logLevel: 'error' })).buildApp();
 }
 
 /** `port` is another one than that of the app only in tests. */
