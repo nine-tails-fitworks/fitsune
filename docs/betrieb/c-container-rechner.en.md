@@ -2,7 +2,9 @@
 
 *[Deutsch](c-container-rechner.md)*
 
-Just for you, with Docker or Podman. Only your computer can reach Fitsune. With Podman write `podman` instead of `docker` everywhere; `podman compose` also needs `docker-compose` or `podman-compose`.
+Just for you, with Docker or Podman. Only your computer can reach Fitsune. With Podman write `podman` instead of `docker` everywhere.
+
+`podman compose` also needs the program `docker-compose`, and on Linux without root, once, `systemctl --user enable --now podman.socket`. Do not take `podman-compose`: the one of Debian 13 does not start the worker and the backup.
 
 ## Set it up
 
@@ -37,13 +39,13 @@ Open <http://localhost:5173>. If you also use way A, stop it first: both take th
 
 ## Backup
 
-The service `backup` writes one a day. This brings the files to your computer:
+The service `backup` writes one a day, as soon as somebody has logged in. This brings the files to your computer:
 
 ```bash
 docker compose cp backup:/data/sicherung/. sicherung
 ```
 
-If your `podman compose` has no `cp`, use `podman cp` and the name of the container from `podman ps`.
+With Podman use `podman cp fitsune-backup-1:/data/sicherung/. sicherung` instead: `podman compose cp` says "Copied" and copies nothing.
 
 Keep them together with `.env` in another place. To put one back:
 
@@ -58,10 +60,10 @@ docker compose up -d
 Without `--ersetzen` (replace) the command stops as soon as the database has accounts in it. If you only want to practise, never do it here: put `-p fitsune-probe` after every `docker compose`, which gives the practice containers and a database of its own, and remove them afterwards with `docker compose -p fitsune-probe down` and then `docker volume rm fitsune-probe_datenbank fitsune-probe_daten fitsune-probe_sicherungen fitsune-probe_versiegelt`. To look at it in the browser, stop your real one with `docker compose down` and start the practice with `docker compose -p fitsune-probe up -d web`. Without `web` the worker starts too, and it can end the logins of real players at EVE. This is how a file from your computer gets in:
 
 ```bash
-docker compose run --rm --no-deps -T backup dd of=/data/sicherung/<file> < <file>
+docker compose run --rm --no-deps -T backup dd of=/data/sicherung/<file> < sicherung/<file>
 ```
 
-The old PowerShell has no `<`. Put the whole line in quotes there: `cmd /c "docker compose … < <file>"`.
+The old PowerShell has no `<`. Put the whole line in quotes there: `cmd /c "docker compose … < sicherung/<file>"`.
 
 ## Update
 

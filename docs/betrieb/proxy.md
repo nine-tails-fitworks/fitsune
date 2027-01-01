@@ -88,14 +88,14 @@ Zwischen den beiden geht es ohne Verschlüsselung. Das ist nur in einem Netz in 
 
 ## Prüfen
 
-Ruf die Bibliothek öfter ab, als Fitsune erlaubt, jedes Mal mit einer anderen gefälschten Adresse:
+Beginne mehr Anmeldungen, als Fitsune erlaubt, jedes Mal mit einer anderen gefälschten Adresse:
 
 ```bash
-for i in $(seq 1 75); do curl -s -o /dev/null -w '%{http_code}\n' -H "X-Real-IP: 203.0.113.$i" https://fits.example.org/bibliothek; done | sort | uniq -c
+for i in $(seq 1 25); do curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://fits.example.org' -H "X-Real-IP: 203.0.113.$i" https://fits.example.org/auth/login; done | sort | uniq -c
 ```
 
-Richtig ist etwa 60-mal `200` und danach `429`. Kommt 75-mal `200`, ersetzt dein Proxy den Kopf nicht: Nimm die Seite vom Netz, bis das stimmt. Die Bibliothek muss dafür schon Funde haben, und 75 Abrufe müssen in eine Minute passen.
+Richtig ist höchstens 20-mal `303` und danach `429`. Kommt 25-mal `303`, ersetzt dein Proxy den Kopf nicht: Nimm die Seite vom Netz, bis das stimmt. Deine eigene Adresse kann sich nach 10 Minuten wieder anmelden.
 
-Rufe die Seite dann über ein anderes Netz auf, zum Beispiel mit dem Handy. Bekommst du auch dort `429`, sieht Fitsune alle Besucher unter einer Adresse.
+Melde dich dann gleich über ein anderes Netz an, zum Beispiel mit dem Handy. Lehnt Fitsune auch das ab, sieht Fitsune alle Besucher unter einer Adresse.
 
 Danach die [Checkliste](vor-dem-oeffnen.md).

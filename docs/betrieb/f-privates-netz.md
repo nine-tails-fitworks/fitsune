@@ -18,7 +18,7 @@ Nichts steht öffentlich im Internet, du öffnest keinen Port am Router. Deine F
 
    ```bash
    docker compose up -d
-   tailscale serve --bg 5173
+   sudo tailscale serve --bg 5173
    ```
 
 5. Lade deine Freunde in dein Netz ein oder teile nur diesen einen Rechner mit ihnen. **Nie `tailscale funnel`:** Das stellt ihn ins Internet.

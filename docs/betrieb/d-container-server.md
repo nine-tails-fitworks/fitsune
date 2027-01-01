@@ -120,9 +120,8 @@ Nach jeder Änderung an `.env` startest du `docker compose up -d`. `docker compo
 
 ## Mit Podman
 
-`podman build -t localhost/fitsune .` und `podman compose` statt `docker compose`. Ohne Root kommt dazu:
+`podman build -t localhost/fitsune .` und `podman compose` statt `docker compose`, mit dem `docker-compose` und dem Socket aus [Weg C](c-container-rechner.md). Ohne Root kommt dazu:
 
 - Die Ports 80 und 443 freigeben: `sudo sysctl net.ipv4.ip_unprivileged_port_start=80`, dauerhaft in `/etc/sysctl.d/`.
-- Nennt `podman compose ps` keinen Dienst `caddy`, liest dein `podman compose` die Zeile `COMPOSE_FILE` nicht. Schreib dann jedes Mal `podman compose -f compose.yaml -f compose.server.yaml`.
 - Damit es ohne Anmeldung weiterläuft: `loginctl enable-linger $USER` und `systemctl --user enable podman-restart.service`. Probiere es mit einem Neustart.
 - **Prüfe, welche Adresse Caddy sieht:** `podman compose logs caddy`. Steht dort bei Besuchern von außen immer dieselbe interne Adresse, teilen sich alle Gäste eine Grenze und sperren sich gegenseitig aus. Nimm dann für eine öffentliche Seite Podman mit Root oder Docker.

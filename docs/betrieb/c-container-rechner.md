@@ -2,7 +2,9 @@
 
 *[English](c-container-rechner.en.md)*
 
-Für dich allein, mit Docker oder Podman. Nur dein Rechner erreicht Fitsune. Mit Podman schreibst du überall `podman` statt `docker`; `podman compose` braucht dazu `docker-compose` oder `podman-compose`.
+Für dich allein, mit Docker oder Podman. Nur dein Rechner erreicht Fitsune. Mit Podman schreibst du überall `podman` statt `docker`.
+
+`podman compose` braucht dazu das Programm `docker-compose` und unter Linux ohne Root einmal `systemctl --user enable --now podman.socket`. Nimm nicht `podman-compose`: Das von Debian 13 startet den Worker und die Sicherung nicht.
 
 ## Einrichten
 
@@ -37,13 +39,13 @@ docker compose up -d
 
 ## Sicherung
 
-Der Dienst `backup` sichert einmal am Tag. So kommen die Dateien auf deinen Rechner:
+Der Dienst `backup` sichert einmal am Tag, sobald sich jemand angemeldet hat. So kommen die Dateien auf deinen Rechner:
 
 ```bash
 docker compose cp backup:/data/sicherung/. sicherung
 ```
 
-Kennt dein `podman compose` kein `cp`, nimm `podman cp` und den Namen des Containers aus `podman ps`.
+Mit Podman nimmst du dafür `podman cp fitsune-backup-1:/data/sicherung/. sicherung`: `podman compose cp` meldet „Copied“ und kopiert nichts.
 
 Hebe sie zusammen mit `.env` an einem anderen Ort auf. Zurückspielen:
 

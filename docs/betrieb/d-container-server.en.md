@@ -49,7 +49,7 @@ Nobody outside can reach the database, and it cannot get out. Other computers on
 
 ## Sealed backups
 
-One backup is written each day. To take copies elsewhere, make a pair of keys **on your own computer**, never on the server. You need Fitsune there as well, in one of these forms. Keep it: you need it again on the day the server is gone.
+One backup is written each day, as soon as somebody has logged in. To take copies elsewhere, make a pair of keys **on your own computer**, never on the server. You need Fitsune there as well, in one of these forms. Keep it: you need it again on the day the server is gone.
 
 | What you have | Command |
 |---|---|
@@ -58,13 +58,13 @@ One backup is written each day. To take copies elsewhere, make a pair of keys **
 | the [source with Node](a-eigener-rechner.en.md), after `npm ci --omit=dev` | `node tools/server.ts keys fitsune-privat.pem` |
 | Docker and an image built there | `docker run --rm -u 0 -v "${PWD}:/w" -w /w localhost/fitsune node /app/tools/server.ts keys fitsune-privat.pem` |
 
-With Docker on Linux the file belongs to root afterwards: `sudo chown "$USER" fitsune-privat.pem`.
+With Docker on Linux the file belongs to root afterwards: `sudo chown "$USER" fitsune-privat.pem`. The same goes for a backup you open with Docker later.
 
-Put the line it prints into `.env` on the server and run `docker compose up -d`. `docker compose restart` does not read `.env` again. From then on every backup gets a copy that only the private key opens. Keep the key in two places: without it the copies are useless. Do not show the public line around either: whoever knows it and gets at your storage could leave a forged backup there. Before a restore, compare its name and date with the other files.
+Put the line it prints into `.env` on the server, in place of the empty one, and run `docker compose up -d`. `docker compose restart` does not read `.env` again. From then on every backup gets a copy that only the private key opens. Keep the key in two places: without it the copies are useless. Do not show the public line around either: whoever knows it and gets at your storage could leave a forged backup there. Before a restore, compare its name and date with the other files.
 
 `.env` is in no backup. Keep a copy beside the private key: without `TOKEN_KEYS` everybody has to log in again after a restore.
 
-`deploy/sicherung-hinaus.sh` takes the copies to another machine. Every server needs a folder of its own there, also a new one that replaces an old one: the script deletes copies there that its own server does not have. Try it once by hand, then add a line with `crontab -e`.
+`deploy/sicherung-hinaus.sh` takes the copies to another machine. Every server needs a folder of its own there, also a new one that replaces an old one: the script deletes copies there that its own server does not have. The server needs `rsync` or `rclone` and `cron` for it, on Debian `sudo apt install rsync cron`. Try it once by hand, then add a line with `crontab -e`.
 
 For `rsync` make an SSH key that is used only there. Nobody types anything at night, so it has no passphrase, and the target has to be known already. Do this as the user whose `crontab` runs the script:
 
@@ -111,7 +111,7 @@ Let it run every day, on Windows with the Task Scheduler. `--melden` shows a win
 If the server is new, set it up [as above](#set-it-up), but do not start anything yet. Put the `.env` you have kept there instead of a new one, with `chmod 600 .env`. This has to come before `up -d db`: the database keeps the password of its first start, and without the old `TOKEN_KEYS` everybody has to log in again.
 
 ```bash
-node tools/server.ts unseal <file>.versiegelt fitsune-privat.pem      # on your computer
+node tools/server.ts unseal <file>.versiegelt fitsune-privat.pem      # on your computer: the command of the table, with unseal
 scp <file> user@server:fitsune/                                       # into the folder of Fitsune on the server
 docker compose down                                                   # on the server from here on
 docker compose up -d db
@@ -216,9 +216,8 @@ After each change of `.env` run `docker compose up -d`. `docker compose restart`
 
 ## With Podman
 
-Use `podman build -t localhost/fitsune .` and `podman compose`. Without root also:
+Use `podman build -t localhost/fitsune .` and `podman compose`, with the `docker-compose` and the socket of [way C](c-container-rechner.en.md). Without root also:
 
 - allow the ports 80 and 443: `sudo sysctl net.ipv4.ip_unprivileged_port_start=80`, permanently in `/etc/sysctl.d/`
-- if `podman compose ps` shows no service `caddy`, your `podman compose` does not read `COMPOSE_FILE`: write `podman compose -f compose.yaml -f compose.server.yaml` each time
 - keep it running without a login: `loginctl enable-linger $USER` and `systemctl --user enable podman-restart.service`. Try it with a reboot
 - **check which address Caddy sees:** `podman compose logs caddy`. If visitors from outside always have the same internal address, all guests share one limit and lock each other out. For a public site use Podman with root or Docker then.

@@ -192,9 +192,9 @@ export async function startLocalDatabase(databaseDir: string, { port, password }
           `Trage die alte Zeile wieder in .env ein, oder benenne ${name} um (dann ist diese lokale Datenbank neu und leer).`,
       );
     }
-    // PostgreSQL refuses that on Windows, on the other systems fitsune.sh asks before.
-    if ((error as Error).message.includes('administrative permissions')) {
-      throw new DevError('Starte Fitsune nicht als Administrator: Die Datenbank weigert sich dann. Schließe das Fenster und öffne Fitsune mit einem normalen Doppelklick.');
+    // PostgreSQL refuses both. fitsune.sh asks before, npm start does not.
+    if ((error as Error).message.includes('administrative permissions') || process.getuid?.() === 0) {
+      throw new DevError('Starte Fitsune nicht als Administrator oder root: Die Datenbank weigert sich dann. Unter Windows genügt ein normaler Doppelklick, unter Linux nimm einen normalen Benutzer.');
     }
     throw new DevError(
       `Die lokale Datenbank ist nicht gestartet. Lösche nichts. Das hilft meistens:\n` +

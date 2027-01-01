@@ -18,7 +18,7 @@ Nothing is on the public internet, and you open no port on your router. Your fri
 
    ```bash
    docker compose up -d
-   tailscale serve --bg 5173
+   sudo tailscale serve --bg 5173
    ```
 
 5. Invite your friends into your network, or share only this one machine with them. **Never use `tailscale funnel`:** it puts the machine on the internet.

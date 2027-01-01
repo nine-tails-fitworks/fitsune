@@ -70,5 +70,5 @@ What you did since that backup is gone afterwards. `git checkout main` takes you
 ## If it does not start
 
 - **"Der Port 5173 ist belegt":** Fitsune is already running, perhaps in another window.
-- **"Do not run this as root":** on Linux the database only runs as a normal user.
+- **"Do not run this as root" or "Starte Fitsune nicht als Administrator oder root":** if you are logged in as root on Linux, take a normal user and get Fitsune again as that user. The database does not run as root.
 - Otherwise the window says what to do. Do not delete the folder `data`: your fits are in it.

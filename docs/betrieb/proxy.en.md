@@ -88,14 +88,14 @@ Between the two there is no encryption. That is fine only in a network where nob
 
 ## Check it
 
-Ask for the library more often than Fitsune allows, each time with another forged address:
+Start more logins than Fitsune allows, each time with another forged address:
 
 ```bash
-for i in $(seq 1 75); do curl -s -o /dev/null -w '%{http_code}\n' -H "X-Real-IP: 203.0.113.$i" https://fits.example.org/bibliothek; done | sort | uniq -c
+for i in $(seq 1 25); do curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://fits.example.org' -H "X-Real-IP: 203.0.113.$i" https://fits.example.org/auth/login; done | sort | uniq -c
 ```
 
-Right is `200` about 60 times and `429` after that. If you get `200` 75 times, your proxy does not replace the header: take the site off the net until it does. The library must have fits for this, and the 75 requests must fit into one minute.
+Right is `303` at most 20 times and `429` after that. If you get `303` 25 times, your proxy does not replace the header: take the site off the net until it does. Your own address can log in again after 10 minutes.
 
-Then open the site from another network, for example with your phone. If you get `429` there as well, Fitsune sees all visitors under one address.
+Then log in from another network right away, for example with your phone. If Fitsune refuses that as well, Fitsune sees all visitors under one address.
 
 Then go through the [checklist](d-container-server.en.md#before-you-open-it-to-strangers).

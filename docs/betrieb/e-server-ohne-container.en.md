@@ -6,7 +6,12 @@ Like [D](d-container-server.en.md), but with the PostgreSQL and Caddy of the sys
 
 ## Set it up
 
-1. Install `git`, `sudo` and `nano` with `apt install git sudo nano`. Then install PostgreSQL 18 from the [PostgreSQL repository](https://www.postgresql.org/download/linux/debian/), [Caddy](https://caddyserver.com/docs/install#debian-ubuntu-raspbian) 2.10 or newer and [Node.js 24](https://nodejs.org). `node` has to be at `/usr/bin/node`, otherwise adapt the services.
+1. Install `git`, `sudo`, `nano` and `curl` with `apt install git sudo nano curl`. Then install PostgreSQL 18 from the [PostgreSQL repository](https://www.postgresql.org/download/linux/debian/), [Caddy](https://caddyserver.com/docs/install#debian-ubuntu-raspbian) 2.10 or newer and Node.js 24. Take it from [NodeSource](https://github.com/nodesource/distributions), because the services look for `/usr/bin/node`:
+
+   ```bash
+   curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
+   apt install nodejs
+   ```
 2. User, database and program:
 
    ```bash

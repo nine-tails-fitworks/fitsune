@@ -70,5 +70,5 @@ Was du seit der Sicherung gemacht hast, fehlt danach. Mit `git checkout main` ge
 ## Wenn es nicht startet
 
 - **„Der Port 5173 ist belegt“:** Fitsune läuft schon, vielleicht in einem anderen Fenster.
-- **„Bitte nicht als root starten“:** Die Datenbank läuft unter Linux nur mit einem normalen Benutzer.
+- **„Bitte nicht als root starten“ oder „Starte Fitsune nicht als Administrator oder root“:** Bist du unter Linux als root angemeldet, nimm einen normalen Benutzer und hole Fitsune mit ihm noch einmal. Als root läuft die Datenbank nicht.
 - Sonst steht im Fenster, was zu tun ist. Lösche den Ordner `data` nicht: Darin liegen deine Fits.

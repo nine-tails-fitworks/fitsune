@@ -17,10 +17,10 @@ Dafür brauchst du Fitsune auch dort, in einer dieser Formen:
 | den [Quelltext mit Node](a-eigener-rechner.md), nach `npm ci --omit=dev` | `node tools/server.ts keys fitsune-privat.pem` |
 | Docker und ein hier gebautes Image | `docker run --rm -u 0 -v "${PWD}:/w" -w /w localhost/fitsune node /app/tools/server.ts keys fitsune-privat.pem` |
 
-Heb das Paket oder den Quelltext auf. Du brauchst es wieder an dem Tag, an dem der Server weg ist. Bei Docker unter Linux gehört die Datei danach root: `sudo chown "$USER" fitsune-privat.pem`.
+Heb das Paket oder den Quelltext auf. Du brauchst es wieder an dem Tag, an dem der Server weg ist. Bei Docker unter Linux gehört die Datei danach root: `sudo chown "$USER" fitsune-privat.pem`. Das gilt später auch für jede Sicherung, die du mit Docker öffnest.
 
 - Die Datei `fitsune-privat.pem` öffnet die Sicherungen. **Sie kommt nie auf den Server.** Hebe sie an zwei Orten auf, zum Beispiel im Passwortmanager und auf einem Stick. Ohne sie sind die versiegelten Sicherungen wertlos.
-- Die Zeile `BACKUP_PUBLIC_KEY=…` kommt in die `.env` des Servers. Dann `docker compose up -d`, denn `docker compose restart` liest `.env` nicht neu. Zeig auch sie nicht herum: Wer sie kennt und an deinen Speicher kommt, könnte dir dort eine gefälschte Sicherung unterschieben. Vergleiche vor dem Zurückspielen Namen und Datum mit den anderen Dateien.
+- Die Zeile `BACKUP_PUBLIC_KEY=…` kommt in die `.env` des Servers, an die Stelle der leeren. Dann `docker compose up -d`, denn `docker compose restart` liest `.env` nicht neu. Zeig auch sie nicht herum: Wer sie kennt und an deinen Speicher kommt, könnte dir dort eine gefälschte Sicherung unterschieben. Vergleiche vor dem Zurückspielen Namen und Datum mit den anderen Dateien.
 
 Ab jetzt entsteht zu jeder Sicherung eine versiegelte Kopie. Lesen kann sie nur, wer den privaten Schlüssel hat, auch der Server nicht.
 
@@ -28,7 +28,7 @@ Ab jetzt entsteht zu jeder Sicherung eine versiegelte Kopie. Lesen kann sie nur,
 
 ## 2. Jeden Tag woandershin bringen
 
-`deploy/sicherung-hinaus.sh` holt die versiegelten Dateien aus dem Container und schickt sie weiter. Jeder Server braucht am Ziel einen eigenen Ordner, auch ein neuer, der einen alten ersetzt: Das Skript löscht dort Kopien, die es auf seinem Server nicht gibt. Probiere es einmal von Hand und trage es dann mit `crontab -e` ein.
+`deploy/sicherung-hinaus.sh` holt die versiegelten Dateien aus dem Container und schickt sie weiter. Jeder Server braucht am Ziel einen eigenen Ordner, auch ein neuer, der einen alten ersetzt: Das Skript löscht dort Kopien, die es auf seinem Server nicht gibt. Der Server braucht dafür `rsync` oder `rclone` und `cron`, unter Debian `sudo apt install rsync cron`. Probiere es einmal von Hand und trage es dann mit `crontab -e` ein.
 
 Mit `rsync`, zum Beispiel auf eine Hetzner Storage Box. Lege dafür einen SSH-Schlüssel an, der nur dort gilt. Nachts tippt niemand etwas ein: Deshalb hat er kein Passwort, und das Ziel muss schon bekannt sein. Mach das als der Benutzer, dessen `crontab` das Skript startet:
 
