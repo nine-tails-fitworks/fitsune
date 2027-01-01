@@ -192,6 +192,10 @@ export async function startLocalDatabase(databaseDir: string, { port, password }
           `Trage die alte Zeile wieder in .env ein, oder benenne ${name} um (dann ist diese lokale Datenbank neu und leer).`,
       );
     }
+    // PostgreSQL refuses that on Windows, on the other systems fitsune.sh asks before.
+    if ((error as Error).message.includes('administrative permissions')) {
+      throw new DevError('Starte Fitsune nicht als Administrator: Die Datenbank weigert sich dann. Schließe das Fenster und öffne Fitsune mit einem normalen Doppelklick.');
+    }
     throw new DevError(
       `Die lokale Datenbank ist nicht gestartet. Lösche nichts. Das hilft meistens:\n` +
         '1. Den Rechner neu starten und es noch einmal versuchen.\n' +
