@@ -43,7 +43,7 @@
     "@eveshipfit/sde": "14.3857798.0",
     "@eveshipfit/sde-loader": "4.1.0",
     "@fontsource/barlow": "5.3.1",
-    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/barlow-condensed": "6.0.0",
     "@sveltejs/adapter-node": "6.0.8",
     "@sveltejs/kit": "3.7.0",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
