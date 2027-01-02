@@ -1,6 +1,6 @@
 import { error, redirect, type RequestHandler } from '@sveltejs/kit';
-import { CHOICE_OPTIONS, pageBefore, THEME_COOKIE } from '../../lib/server/choices.ts';
-import { isTheme, THEMES } from '../../lib/theme.ts';
+import { CHOICE_OPTIONS, isTheme, pageBefore, THEME_COOKIE } from '../../lib/server/choices.ts';
+import { THEMES } from '../../lib/theme.ts';
 
 /** Keeps the theme in this browser and goes back to the page. */
 export const POST: RequestHandler = async ({ request, cookies }) => {

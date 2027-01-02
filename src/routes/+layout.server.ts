@@ -3,14 +3,13 @@ import type { ServerLoad } from '@sveltejs/kit';
 import { onlyListed } from '../lib/server/access.ts';
 import { unreadOf } from '../lib/server/advisor/notices.ts';
 import { hashToken } from '../lib/server/auth/sessions.ts';
-import { THEME_COOKIE } from '../lib/server/choices.ts';
+import { THEME_COOKIE, themeOf } from '../lib/server/choices.ts';
 import { getConfig, SSO_URL } from '../lib/server/config.ts';
 import { getDb } from '../lib/server/db.ts';
 import { locale } from '../lib/i18n.ts';
 import { gameDataDir } from '../lib/server/fits/reader.ts';
 import { pilotState } from '../lib/server/sync.ts';
 import { PILOTS } from '../lib/sync.ts';
-import { themeOf } from '../lib/theme.ts';
 
 export const load = (async ({ locals: { session }, url, depends, cookies }) => {
   depends(PILOTS);

@@ -85,7 +85,8 @@
   --live: #9fd0e6;
   --live-soft: #86a6be;
   --round: 0;
-  --title: 600 28px / 1.15 var(--text);
+  /* As tall and about as wide as the other, so that every line breaks where it does there. */
+  --title: 600 23px / 33px var(--text);
 }
 
 *,

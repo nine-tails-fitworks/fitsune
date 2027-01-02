@@ -11,13 +11,15 @@
   import { sendAgain, sendOnce } from '../lib/forms.ts';
   import { startClock, timeText } from '../lib/clock.svelte.ts';
   import { PILOTS, type Synced } from '../lib/sync.ts';
-  import { THEMES, type Theme } from '../lib/theme.ts';
+  import type { Theme } from '../lib/theme.ts';
   import { thrown } from '../lib/bench/thrown.svelte.ts';
   import { keepTouched, keepTyped, touch } from '../lib/typed.ts';
   import { words } from '#bench-words';
   import '../lib/styles/app.css';
 
   let { children, data }: { children: Snippet; data: { locale: Locale; theme: Theme; /** Only listed players may in, and this one is not logged in. */ closed: boolean; pilot: string | null; fakeEve: boolean; gameData: string | null; login: string | null; stamp: string; unread: number } } = $props();
+
+  const otherTheme = $derived(data.theme === 'central' ? 'werkstatt' : 'central');
 
   // Another tab has changed the language, and the texts of this one were chosen when it was loaded. Or the server has a newer Fitsune than this tab.
   // Not after the answer of a form: it may hold a link that is shown only once.
@@ -173,18 +175,14 @@
       {/if}
     </nav>
     {#if data.fakeEve}
-      <p class="fake"><strong>{texts.fake}</strong> {texts.invented}</p>
+      <p class="fake" title={texts.invented}><strong>{texts.fake}</strong> <span>{texts.invented}</span></p>
     {/if}
     <div class="pilot">
       <form method="post" action="/sprache" class="language">
         {#each LOCALES.filter((one) => one !== data.locale) as one (one)}
           <button name="sprache" value={one} lang={one} title={LANGUAGES[one]}>{one.toUpperCase()}<span class="hidden">: {LANGUAGES[one]}</span></button>
         {/each}
-      </form>
-      <form method="post" action="/design" class="language">
-        {#each THEMES.filter((one) => one !== data.theme) as one (one)}
-          <button name="design" value={one} title={texts.theme(texts.themes[one])}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg><span class="hidden">{texts.theme(texts.themes[one])}</span></button>
-        {/each}
+        <button formaction="/design" name="design" value={otherTheme} title={texts.themes[otherTheme]}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg></button>
       </form>
       {#if data.pilot === null}
         {#if page.url.pathname !== '/'}<a href="/#freigabe">{texts.grant}</a>{/if}
@@ -249,6 +247,22 @@
     border-radius: calc(6px * var(--round));
   }
 
+  /* All entries stand on one line here. The rest is read out, and shown by the mouse. */
+  @media (min-width: 1200px) and (max-width: 1399.98px) {
+    .fake {
+      position: relative;
+    }
+
+    .fake span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   .bar,
   nav,
   .pilot {
@@ -280,7 +294,7 @@
 
   .bar a.brand {
     gap: 8px;
-    font: var(--title);
+    font: 700 30px / 1.1 var(--numbers);
   }
 
   /* All entries on one line leave less room, and so does a phone. */
@@ -320,6 +334,10 @@
 
   .pilot {
     margin-left: auto;
+  }
+
+  .language {
+    display: flex;
   }
 
   .language button {
@@ -573,6 +591,13 @@
 
     .bar {
       font-size: 15px;
+    }
+  }
+
+  @media (min-width: 1000px) and (max-width: 1199.98px) {
+    .language button {
+      min-width: 28px;
+      padding: 6px 2px;
     }
   }
 

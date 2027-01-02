@@ -12,8 +12,7 @@ export const LAYOUT_TEXTS = texts({
     login: 'Mit EVE anmelden',
     loggedIn: 'Angemeldet als',
     logout: 'Abmelden',
-    themes: { werkstatt: 'Werkstatt', central: 'Central' },
-    theme: (name: string) => `Design „${name}“ anzeigen`,
+    themes: { werkstatt: 'Design „Werkstatt“ anzeigen', central: 'Design „Central“ anzeigen' },
     skills: {
       loading: 'Skills werden geladen …', loadingShort: 'Skills laden …',
       at: (time: string) => `Skills: Stand ${time}`, atShort: 'Skills aktuell',
@@ -40,8 +39,7 @@ export const LAYOUT_TEXTS = texts({
     login: 'Log in with EVE',
     loggedIn: 'Logged in as',
     logout: 'Log out',
-    themes: { werkstatt: 'Workshop', central: 'Central' },
-    theme: (name) => `Show the theme “${name}”`,
+    themes: { werkstatt: 'Show the theme “Workshop”', central: 'Show the theme “Central”' },
     skills: {
       loading: 'Loading skills …', loadingShort: 'Loading skills …',
       at: (time) => `Skills as of ${time}`, atShort: 'Skills up to date',

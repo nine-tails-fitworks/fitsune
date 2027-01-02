@@ -22,7 +22,8 @@ test('the second theme is chosen in the header or by a link, and every page can 
   await button.click();
   await expect(page).toHaveURL(`${app.url}/bibliothek?schiff=587`);
   await expect(page.getByRole('button', { name: 'Design „Werkstatt“ anzeigen' })).toBeVisible();
-  expect([await theme(), await wall()]).toEqual(['central', 'rgb(16, 19, 22)']);
+  await expect.poll(wall).toBe('rgb(16, 19, 22)');
+  expect(await theme()).toBe('central');
   await page.getByRole('button', { name: 'Design „Werkstatt“ anzeigen' }).click();
   await expect(button).toBeVisible();
 

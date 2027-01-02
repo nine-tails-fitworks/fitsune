@@ -49,7 +49,7 @@ test('so have files, redirects and errors that never reach a page', async () => 
 
 test('the start page is German and carries the legal notice', async () => {
   const body = await (await fetch(app.url + '/', GERMAN)).text();
-  expect(body).toContain('<html lang="de" data-language="de">');
+  expect(body).toContain('<html lang="de" data-language="de" data-theme="werkstatt">');
   for (const text of [LEGAL.line, LEGAL.full]) expect(body).toContain(text);
   // The company has a new name, the licence still wants the old one.
   for (const name of ['Fenris Creations', '© CCP hf.']) expect(body).toContain(name);
