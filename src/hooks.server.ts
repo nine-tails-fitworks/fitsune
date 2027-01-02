@@ -20,7 +20,7 @@ import { placesEach } from './lib/server/places.ts';
 const TEXTS = texts({
   de: {
     title: 'Fitsune: die Werkstatt für EVE-Online-Fittings',
-    about: 'Fits bauen und mit deinen Skills durchrechnen, echte Fits finden, günstig einkaufen und Doktrinen mit Corp, Allianz und Freunden teilen.',
+    about: 'Fits bauen und mit deinen Skills durchrechnen, echte Fits finden, günstig einkaufen und Doktrinen mit deiner Gruppe teilen.',
     strange: 'Diese Anfrage kam nicht von Fitsune.',
     busy: 'Das ging gerade nicht. Versuche es gleich noch einmal.',
     down: 'Fitsune ist gerade nicht erreichbar. Versuche es gleich noch einmal.',
@@ -29,7 +29,7 @@ const TEXTS = texts({
   },
   en: {
     title: 'Fitsune: the workshop for EVE Online fittings',
-    about: 'Build fits and calculate them with your own skills, find fits that were really flown, buy them cheaply and share doctrines with corporation, alliance and friends.',
+    about: 'Build fits and calculate them with your own skills, find fits that were really flown, buy them cheaply and share doctrines with your group.',
     strange: 'This request did not come from Fitsune.',
     busy: 'That did not work just now. Try again in a moment.',
     down: 'Fitsune cannot be reached right now. Try again in a moment.',
