@@ -6,6 +6,8 @@
   const TEXTS = texts({
     de: {
       title: 'Wer hinein darf',
+      who: (accounts: number, characters: number, week: number) =>
+        `Registriert: ${number(accounts)} ${accounts === 1 ? 'Konto' : 'Konten'} mit ${number(characters)} ${characters === 1 ? 'Charakter' : 'Charakteren'}. In den letzten 7 Tagen hier: ${number(week)} ${week === 1 ? 'Konto' : 'Konten'}.`,
       lists: { allowed: 'Darf hinein', blocked: 'Gesperrt' },
       name: 'Name', kind: 'Art', note: 'Notiz', since: 'Seit',
       now: (onlyListed: boolean) => `Zurzeit: ${onlyListed ? 'Nur, wer auf der Liste steht' : 'Alle'}`,
@@ -28,6 +30,8 @@
     },
     en: {
       title: 'Who may enter',
+      who: (accounts, characters, week) =>
+        `Registered: ${number(accounts)} ${accounts === 1 ? 'account' : 'accounts'} with ${number(characters)} ${characters === 1 ? 'character' : 'characters'}. Here in the last 7 days: ${number(week)} ${week === 1 ? 'account' : 'accounts'}.`,
       lists: { allowed: 'May enter', blocked: 'Blocked' },
       name: 'Name', kind: 'Kind', note: 'Note', since: 'Since',
       now: (onlyListed) => `Right now: ${onlyListed ? 'Only those on the list' : 'Everybody'}`,
@@ -64,7 +68,7 @@
   import Heads from '../../../lib/table/Heads.svelte';
   import { arrange, type Asked, type Column } from '../../../lib/table/rows.ts';
 
-  type Data = { isFresh: boolean; onlyListed: boolean; entries: Entry[]; accounts: number; out: number; max: number };
+  type Data = { isFresh: boolean; onlyListed: boolean; entries: Entry[]; accounts: number; characters: number; week: number; out: number; max: number };
   type Form = { at: string; message: string; found?: { kind: Entry['kind']; id: number; name: string }[]; sure?: number } | null;
   let { data, form }: { data: Data; form: Form } = $props();
 
@@ -106,6 +110,8 @@
   <h1>{TEXTS.title}</h1>
   <p class="links"><a href="/konto">{LAYOUT_TEXTS.pages.account}</a></p>
 </div>
+
+<p id="who">{TEXTS.who(data.accounts, data.characters, data.week)}</p>
 
 {#if !data.isFresh}<FreshLogin back="zugang" />{/if}
 

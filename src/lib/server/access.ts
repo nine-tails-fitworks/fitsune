@@ -74,10 +74,13 @@ export async function readAccess(sql: Query): Promise<{ onlyListed: boolean; ent
   return { onlyListed: await onlyListed(sql), entries: [...entries] };
 }
 
-/** How many accounts there are, and how many could not be used if only listed ones may. */
-export async function outside(sql: Query): Promise<{ accounts: number; out: number }> {
-  const [row] = await sql<{ accounts: number; out: number }[]>`
-    select count(*)::int as accounts, count(*) filter (where ${refusal(sql, sql`account.id`, { onlyListed: sql`true` })} is not null)::int as out from account`;
+type Counts = { accounts: number; characters: number; week: number; out: number };
+/** How many accounts and characters there are, how many were here within 7 days, and how many could not be used if only listed ones may. */
+export async function outside(sql: Query): Promise<Counts> {
+  const [row] = await sql<Counts[]>`
+    select count(*)::int as accounts, (select count(*)::int from character) as characters,
+      count(*) filter (where last_visit_at > now() - interval '7 days')::int as week,
+      count(*) filter (where ${refusal(sql, sql`account.id`, { onlyListed: sql`true` })} is not null)::int as out from account`;
   return row!;
 }
 

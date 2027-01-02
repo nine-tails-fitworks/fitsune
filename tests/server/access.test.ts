@@ -690,8 +690,10 @@ test('before it closes the page says how many accounts would be out, and asks on
   const mara = await expectIn(MARA);
   await expectIn(GERO);
   await allow('corporation', NIGHT);
+  await sql`update account set last_visit_at = now() - interval '8 days' where main_character_id = ${GERO}`;
   const asked = await says(await post(owner, 'close'));
   expect(asked.text).toContain('1 von 3 Konten');
+  expect(asked.text).toContain('Registriert: 3 Konten mit 3 Charakteren. In den letzten 7 Tagen hier: 2 Konten.');
   expect(await sql`select from access_setting`).toHaveLength(0);
   const sure = /name="sure" value="(\d+)"/.exec(asked.text)![1]!;
   // A double click does not count.
@@ -701,7 +703,7 @@ test('before it closes the page says how many accounts would be out, and asks on
   expect((await says(await post(owner, 'close', { sure }))).text).toContain('1 Konto ist damit abgemeldet.');
   expect(await isIn(mara)).toBe(true);
   expect(await sql`select character_id from session order by 1`).toEqual([{ character_id: MARA }, { character_id: OWNER }]);
-  expect(await outside(sql)).toEqual({ accounts: 3, out: 1 });
+  expect(await outside(sql)).toEqual({ accounts: 3, characters: 3, week: 2, out: 1 });
   expect((await says(await post(owner, 'open'))).text).toContain('Zurzeit: Alle');
 });
 
