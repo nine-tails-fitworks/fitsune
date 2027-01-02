@@ -73,7 +73,7 @@
   }
 
   .other {
-    color: var(--ink);
+    color: var(--print);
     background: var(--paper-line);
   }
 </style>
