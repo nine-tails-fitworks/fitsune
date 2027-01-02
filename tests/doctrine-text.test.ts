@@ -23,7 +23,7 @@ const EFTS = readdirSync('tests/fits').filter((file) => file.endsWith('.eft')).m
 /** A fit of a doctrine and what the engine says about it. */
 function stored(text: string, name?: string) {
   const fit = read(text);
-  const doctrineFit: DoctrineFit = { id: crypto.randomUUID(), key: crypto.randomUUID(), name: name ?? fit.name!, shipTypeId: fit.ship.type_id, esf: exportEsf(fit), note: '' };
+  const doctrineFit: DoctrineFit = { id: crypto.randomUUID(), key: crypto.randomUUID(), name: name ?? fit.name!, shipTypeId: fit.ship.type_id, esf: exportEsf(fit), note: '', refits: [] };
   return { doctrineFit, written: { eft: exportEft(fit), eftRolled: exportRolledEft(fit), parts: partsOf(fit, calculateFit(fit), sde) } };
 }
 const position = (fits: DoctrineFit[], count = 1): Position => ({ role: 'other', count, required: true, fits });

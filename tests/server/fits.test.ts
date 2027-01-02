@@ -390,8 +390,8 @@ test('a tag gives the newest versions of the own fits with exactly this tag', as
     await saveVersion(sql, account, fitId, stored(n * 10));
     await updateDetails(sql, account, fitId, { name: `Fit ${n}`, note: 'SecretNote', tags: [...tags] });
   }
-  expect(await fitsWithTag(sql, a, 'pvp', 20)).toEqual([2, 1].map((n) => ({ name: `Fit ${n}`, esf: stored(n * 10).esf, all: 2 })));
-  expect(await fitsWithTag(sql, a, 'pvp', 1)).toEqual([{ name: 'Fit 2', esf: stored(20).esf, all: 2 }]);
+  expect(await fitsWithTag(sql, a, 'pvp', 20)).toMatchObject([2, 1].map((n) => ({ name: `Fit ${n}`, esf: stored(n * 10).esf, all: 2 })));
+  expect(await fitsWithTag(sql, a, 'pvp', 1)).toMatchObject([{ name: 'Fit 2', esf: stored(20).esf, all: 2 }]);
   expect(await fitsWithTag(sql, a, 'PVP', 20)).toEqual([]);
 });
 

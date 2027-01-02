@@ -494,7 +494,7 @@ test('the migration keeps what is there and makes it due', async () => {
     await empty.sql`insert into character_data (character_id, kind, data, expires_at) values (1, 'assets', '{}', now() + interval '1 hour'), (1, 'skills', '{}', now() + interval '1 hour')`;
     await empty.sql`insert into asset (character_id, type_id, place, fitted, copy, assembled, quantity) values (1, 587, 'station:1', false, false, true, 1)`;
     await empty.sql`insert into place_name (character_id, kind, place, name) values (1, 'assets', 'station:1', 'Depot'), (1, 'assets', 'structure:2', null)`;
-    expect(await migrate(empty.sql)).toEqual(['031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql']);
+    expect(await migrate(empty.sql)).toEqual(['031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql', '046_doctrine_refits.sql']);
     expect([...(await empty.sql`select kind, expires_at <= now() as due from character_data order by kind`)]).toEqual([{ kind: 'assets', due: true }, { kind: 'skills', due: false }]);
     expect(await empty.sql`select from asset`).toHaveLength(1);
     // The name stays until EVE has said the system. A refusal is not asked for again.

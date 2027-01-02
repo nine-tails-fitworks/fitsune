@@ -26,9 +26,10 @@
       ownPosition: 'eigene Position',
       orderOf: (fit: string) => `Reihenfolge von ${fit} in seiner Position`,
       removeFit: (fit: string) => `${fit} entfernen`,
+      refits: (names: string[]) => `${names.length === 1 ? 'Refit' : 'Refits'}: ${names.join(', ')}`, withoutRefits: 'ohne Refits', withoutRefitsOf: (fit: string) => `${fit} ohne Refits`,
       alternatives: `Fits in derselben Position sind Alternativen, höchstens ${MAX_ALTERNATIVES}. Der erste zählt für Flotte und Einkauf.`,
       empty: 'Noch ist kein Fit dabei. Nimm welche aus deinen Fittings oder füge sie als Text ein.',
-      addFits: 'Fits dazunehmen', withoutNotes: 'Notizen und Tags aus deinen Fittings kommen nicht mit.',
+      addFits: 'Fits dazunehmen', withoutNotes: 'Refits aus deinen Fittings kommen mit, Notizen und Tags nicht.',
       fromFittings: 'Aus deinen Fittings', find: 'Fittings filtern', found: (count: number, all: number) => `${count} von ${all} Fittings. Was angekreuzt ist, bleibt zu sehen.`, withTag: 'Alle mit dem Tag', asText: 'Als Text, auch viele auf einmal (EFT)', asFile: 'Als Datei aus dem Spiel (XML), höchstens 500 KB', add: 'Dazunehmen',
       aboutIt: 'Über die Doktrin', name: 'Name',
       publish: 'Veröffentlichen',
@@ -58,9 +59,10 @@
       ownPosition: 'its own position',
       orderOf: (fit) => `Order of ${fit} in its position`,
       removeFit: (fit) => `Remove ${fit}`,
+      refits: (names) => `${names.length === 1 ? 'Refit' : 'Refits'}: ${names.join(', ')}`, withoutRefits: 'without refits', withoutRefitsOf: (fit) => `${fit} without refits`,
       alternatives: `Fits in the same position are alternatives, at most ${MAX_ALTERNATIVES}. The first one counts for fleet and shopping.`,
       empty: 'There is no fit in it yet. Take some from your fittings or paste them as text.',
-      addFits: 'Add fits', withoutNotes: 'Notes and tags from your fittings are not copied.',
+      addFits: 'Add fits', withoutNotes: 'Refits from your fittings are copied too, notes and tags are not.',
       fromFittings: 'From your fittings', find: 'Filter fittings', found: (count, all) => `${count} of ${all} fittings. What is ticked stays in view.`, withTag: 'All with the tag', asText: 'As text, also many at once (EFT)', asFile: 'As a file from the game (XML), at most 500 KB', add: 'Add',
       aboutIt: 'About the doctrine', name: 'Name',
       publish: 'Publish',
@@ -77,7 +79,7 @@
   import { DOCTRINE_TEXTS, ROLES, roleText, type Role } from '../../../../lib/doctrine/types.ts';
   import { KINDS, type RoomKind } from '../../../../lib/rooms/texts.ts';
 
-  type Fit = { key: string; name: string; note: string; ship: string; shipTypeId: number; own: string | null };
+  type Fit = { key: string; name: string; note: string; ship: string; shipTypeId: number; refits: string[]; own: string | null };
   type Doctrine = {
     id: string; roomId: string; room: string; kind: RoomKind; name: string; note: string; visibility: 'all' | 'fcs'; revision: number;
     hasDraft: boolean; versions: number[]; right: 'read' | 'fc' | 'manager' | 'lead';
@@ -167,6 +169,9 @@
                     <div class="picture"><ShipImage typeId={fit.shipTypeId} name="" size={128} /></div>
                     <strong>{fit.ship}</strong>
                     <input name="name.{fit.key}" required maxlength="200" autocomplete="off" value={given(`name.${fit.key}`, fit.name)} aria-label={TEXTS.nameOf(fit.name)} />
+                    {#if fit.refits.length > 0}
+                      <p class="refits">{TEXTS.refits(fit.refits)} <label><input type="checkbox" name="norefits.{fit.key}" checked={ticked(`norefits.${fit.key}`, false, `name.${fit.key}`)} aria-label={TEXTS.withoutRefitsOf(fit.name)} /> {TEXTS.withoutRefits}</label></p>
+                    {/if}
                   </td>
                   <td class="more">
                     <details>
@@ -386,6 +391,19 @@
 
   .fit > input {
     width: calc(100% - 66px);
+  }
+
+  .refits {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .refits label {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 6px;
   }
 
   .picture {

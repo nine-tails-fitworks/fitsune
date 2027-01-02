@@ -13,7 +13,7 @@ const all5 = allSkills(sde, 5);
 const id = (name: string) => sde.typeByName(name)!.id;
 
 test('the best fit is the first in the order of the doctrine that can be flown', () => {
-  const fits = ['a', 'b', 'c'].map((id) => ({ id, key: id, name: id, shipTypeId: 587, esf: '', note: '' }));
+  const fits = ['a', 'b', 'c'].map((id) => ({ id, key: id, name: id, shipTypeId: 587, esf: '', note: '', refits: [] }));
   const position: Position = { role: 'damage', count: 1, required: true, fits };
   const no: Fly = { yes: false, skills: [], violations: [] };
   const best = (fly: [string, Fly][]) => bestFit(position, new Map(fly))?.id ?? null;

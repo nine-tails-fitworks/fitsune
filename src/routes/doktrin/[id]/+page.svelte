@@ -19,6 +19,9 @@
       best: ', beste Wahl', or: 'oder', optional: 'Kann fehlen.',
       toBench: 'In der Werkbank öffnen', eft: 'EFT kopieren', eftForGame: 'EFT fürs Spiel kopieren', eftRolled: 'EFT mit Abyss-Werten kopieren',
       eftNote: 'Der EFT fürs Spiel kennt keine Abyss-Werte: Dort steht das Grundmodul. Pyfa und Fitsune lesen den anderen.',
+      refits: (count: number) => (count === 1 ? '1 Refit' : `${count} Refits`),
+      refitsAbout: 'Dasselbe Schiff, anders ausgerüstet. Der Umbau zeigt, was raus und was rein muss.',
+      there: 'Umbau dorthin', back: 'Umbau zurück', open: 'Werkbank',
       outdatedFit: 'Dieser Fit passt nicht mehr zu den Spieldaten.',
       noFits: 'Noch ist kein Fit dabei.',
       who: 'Wer kann das fliegen',
@@ -62,6 +65,9 @@
       best: ', best choice', or: 'or', optional: 'Optional.',
       toBench: 'Open in the workbench', eft: 'Copy EFT', eftForGame: 'Copy EFT for the game', eftRolled: 'Copy EFT with abyssal values',
       eftNote: 'The EFT for the game knows no Abyss values: it has the base module instead. Pyfa and Fitsune read the other one.',
+      refits: (count) => (count === 1 ? '1 refit' : `${count} refits`),
+      refitsAbout: 'The same ship, fitted in another way. The refit shows what has to come out and what has to go in.',
+      there: 'Refit to it', back: 'Refit back', open: 'Workbench',
       outdatedFit: 'This fit no longer matches the game data.',
       noFits: 'There is no fit in it yet.',
       who: 'Who can fly this',
@@ -112,7 +118,7 @@
   import { loadFolded, saveFolded } from '../../../lib/ships/folded.ts';
 
   type Fit = { id: string; name: string; note: string; ship: string; shipTypeId: number };
-  type OwnableFit = Fit & { esf: string };
+  type OwnableFit = Fit & { esf: string; refits: { id: string; name: string; isRolled: boolean }[] };
   type Doctrine = {
     id: string; roomId: string; room: string; kind: RoomKind; name: string; note: string; visibility: 'all' | 'fcs'; archived: boolean;
     version: number | null; publishedAt: Date | null; change: string; right: 'read' | 'fc' | 'manager' | 'lead'; hasDraft: boolean; versions: number[];
@@ -204,7 +210,7 @@
     <summary>
       <div class="line">
         <div class="picture"><ShipImage typeId={fit.shipTypeId} name="" size={128} /></div>
-        <span>{#if count !== null}<strong>{count}×</strong>{:else}{TEXTS.or}{/if} <strong>{fit.ship}</strong>{#if fit.name !== fit.ship}{' '}<span class="name">{fit.name}</span>{/if}</span>
+        <span>{#if count !== null}<strong>{count}×</strong>{:else}{TEXTS.or}{/if} <strong>{fit.ship}</strong>{#if fit.name !== fit.ship}{' '}<span class="name">{fit.name}</span>{/if}{#if fit.refits.length > 0}{' '}<span class="name">+ {TEXTS.refits(fit.refits.length)}</span>{/if}</span>
         {#if rows}<span class={['can', { yes: row?.fly.yes, no: row && !row.fly.yes }]}>{flyText(row)}{#if best}<b>{TEXTS.best}</b>{/if}</span>{/if}
       </div>
     </summary>
@@ -215,6 +221,27 @@
       {#if isRolled}<CopyText href="/doktrin/{data.doctrine!.id}/text?fit={fit.id}&abyss=1{query && `&${query}`}" label={TEXTS.eftRolled} quiet about={about(fit)} />{/if}
     </div>
     {#if isRolled}<p class="note">{TEXTS.eftNote}</p>{/if}
+    {#if fit.refits.length > 0}
+      <div class="refits">
+        <h4>{TEXTS.refits(fit.refits.length)}</h4>
+        <p>{TEXTS.refitsAbout}</p>
+        <ul>
+          {#each fit.refits as { id, name, isRolled } (id)}
+            {const which = $derived(`${fit.ship}, ${name}`)}
+            <li>
+              <strong>{name}</strong>
+              <div class="row">
+                <a class="button" href="/umbau?fit={fit.id}&ziel={id}">{TEXTS.there}<span class="hidden">: {which}</span></a>
+                <a class="button" href="/umbau?fit={id}&ziel={fit.id}">{TEXTS.back}<span class="hidden">: {which}</span></a>
+                <a class="button" href="/werkbank?doktrin={id}">{TEXTS.open}<span class="hidden">: {which}</span></a>
+                <CopyText href="/doktrin/{data.doctrine!.id}/text?fit={id}{query && `&${query}`}" label={isRolled ? TEXTS.eftForGame : TEXTS.eft} quiet about={which} />
+                {#if isRolled}<CopyText href="/doktrin/{data.doctrine!.id}/text?fit={id}&abyss=1{query && `&${query}`}" label={TEXTS.eftRolled} quiet about={which} />{/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
     {#if engine && row && opened === fit.id}
       <div class="mine"><OwnFit {row} sde={engine.sde} esf={fit.esf} name={about(fit)} /></div>
     {:else if row === null}
@@ -442,6 +469,22 @@
     display: grid;
     gap: 6px;
     margin-top: 8px;
+  }
+
+  .refits {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+    padding-left: 10px;
+    border-left: 4px solid #c9a97c;
+  }
+
+  .refits h4 {
+    margin: 0;
+  }
+
+  .refits .row {
+    margin-top: 2px;
   }
 
   .side {

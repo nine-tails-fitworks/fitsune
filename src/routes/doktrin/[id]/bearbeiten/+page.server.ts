@@ -65,8 +65,8 @@ export const load = (async (event) => {
       ...doctrine,
       positions: positions.map(({ fits, ...position }) => ({
         ...position,
-        fits: fits.map(({ key, name, note, shipTypeId }) => ({
-          key, name, note, shipTypeId, ship: nameOf(shipTypeId),
+        fits: fits.map(({ key, name, note, shipTypeId, refits }) => ({
+          key, name, note, shipTypeId, refits: refits.map(({ name }) => name), ship: nameOf(shipTypeId),
           /** The own fit with this hull and name, whose state of now can be fetched. */
           own: own.find((fit) => fit.shipTypeId === shipTypeId && fit.name === name)?.id ?? null,
         })),
@@ -194,7 +194,7 @@ function readDraft(keys: string[], values: Record<string, string>): DraftInput {
         required: has(`required.${from}`),
         fits: keys
           .sort((a, b) => Number(field(`place.${a}`)) - Number(field(`place.${b}`)))
-          .map((key) => ({ key, name: field(`name.${key}`), note: field(`note.${key}`) })),
+          .map((key) => ({ key, name: field(`name.${key}`), note: field(`note.${key}`), withoutRefits: has(`norefits.${key}`) })),
       };
     }),
   };

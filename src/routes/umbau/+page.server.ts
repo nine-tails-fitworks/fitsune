@@ -38,10 +38,11 @@ export const load = (async (event) => {
   const shared = {
     hull,
     shipTypeId: from.shipTypeId,
-    from: from.ship ? { ship: from.ship.id, fit: null, name: from.ship.name ?? hull } : { ship: null, fit: from.fit.id, name: from.fit.name },
+    from: from.ship ? { ship: from.ship.id, fit: null, name: from.ship.name ?? hull, own: true } : { ship: null, fit: from.fit.id, name: from.fit.name, own: from.fit.own },
     to: to && { id: to.id, name: to.name, own: to.own },
     own: (await listFits(getDb(), accountId)).filter((fit) => isSame(fit) && fit.id !== from.fit?.id).map(({ id, name, refitOf }) => ({ id, name: refitOf === null ? name : TEXTS.refit(refitOf, name) })),
-    groups: (await sharedFits(getDb(), accountId)).filter(isSame).map(({ id, name, doctrine, room }) => ({ id, name: `${name} (${doctrine}, ${room})` })),
+    groups: (await sharedFits(getDb(), accountId)).filter(isSame).flatMap(({ id, name, doctrine, room, refits }) => [{ id, name }, ...refits.map((refit) => ({ id: refit.id, name: TEXTS.refit(name, refit.name) }))]
+      .filter((fit) => fit.id !== from.fit?.id).map((fit) => ({ id: fit.id, name: `${fit.name} (${doctrine}, ${room})` }))),
   };
   if (!to) return { ...shared, problem: null, guide: null };
   try {

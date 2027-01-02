@@ -8,7 +8,7 @@ import { migrate, NewerDatabase, refuseNewer } from '../../src/lib/server/migrat
 import { testDatabase, type TestDatabase } from './database.ts';
 import { startApp } from './harness.ts';
 
-const FILES = ['001_accounts.sql', '002_fits.sql', '003_groups.sql', '004_market.sql', '005_structures.sql', '006_lists.sql', '007_stock.sql', '008_library.sql', '009_library_places.sql', '010_type_price.sql', '011_rats_by_faction.sql', '012_library_video.sql', '013_advisor.sql', '014_free_questions.sql', '020_affiliation.sql', '021_rooms.sql', '022_circles.sql', '023_doctrines.sql', '024_readiness.sql', '025_fit_links.sql', '026_readiness_more.sql', '027_library_days.sql', '028_ai_shares.sql', '029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql'];
+const FILES = ['001_accounts.sql', '002_fits.sql', '003_groups.sql', '004_market.sql', '005_structures.sql', '006_lists.sql', '007_stock.sql', '008_library.sql', '009_library_places.sql', '010_type_price.sql', '011_rats_by_faction.sql', '012_library_video.sql', '013_advisor.sql', '014_free_questions.sql', '020_affiliation.sql', '021_rooms.sql', '022_circles.sql', '023_doctrines.sql', '024_readiness.sql', '025_fit_links.sql', '026_readiness_more.sql', '027_library_days.sql', '028_ai_shares.sql', '029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql', '046_doctrine_refits.sql'];
 
 describe('migrate', () => {
   let database: TestDatabase;
@@ -62,7 +62,7 @@ describe('migrate', () => {
     await sql`insert into library_archive (asked_at, totals, totals_at, resting) values (now(), ${sql.json({ [day(2)]: 6 })}, now(), ${sql.json({ [day(26)]: 1 })})`;
     const all = () => Promise.all([sql`select * from library_fit`, sql`select * from library_sighting order by ref`, sql`select * from library_day order by day`, sql`select asked_at, paused_until, totals, totals_at, resting from library_archive`]);
     const before = await all();
-    expect(await migrate(sql)).toEqual(['027_library_days.sql', '028_ai_shares.sql', '029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql']);
+    expect(await migrate(sql)).toEqual(['027_library_days.sql', '028_ai_shares.sql', '029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql', '046_doctrine_refits.sql']);
     expect(await all()).toEqual(before);
     expect(await planOf(sql)).toMatchObject({ keeps: true, alive: false, wantedFrom: null, keptFrom: day(1), missing: [day(1)] });
   });
@@ -96,7 +96,7 @@ describe('migrate', () => {
     await migrate(sql, dir);
     const [account] = await sql`insert into account default values returning id`;
     await sql`insert into ai_question (account_id, month, text, own, reserved, state, ended_at) select ${account!.id}, '2026-12-01', text, false, 1, 'done', now() from unnest(${['first', 'second', null]}::text[]) text`;
-    expect(await migrate(sql)).toEqual(['029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql']);
+    expect(await migrate(sql)).toEqual(['029_ai_talks.sql', '030_ai_workbench.sql', '031_own_ships.sql', '032_listed_fits.sql', '033_abyss_bases.sql', '040_access.sql', '041_ai_language.sql', '042_room_bans.sql', '043_corporation_members.sql', '044_refits.sql', '045_ai_refusals.sql', '046_doctrine_refits.sql']);
     const rows = await sql`select id, talk_id, esf from ai_question`;
     expect(rows).toHaveLength(3);
     for (const { id, talk_id, esf } of rows) expect([talk_id, esf]).toEqual([id, null]);

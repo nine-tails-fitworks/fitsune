@@ -57,12 +57,13 @@
     lacks: string[];
     training: string[];
   };
-  type Data = { hull: string; shipTypeId: number; from: { ship: number | null; fit: string | null; name: string }; to: (Named & { own: boolean }) | null; own: Named[]; groups: Named[]; problem: string | null; guide: Guide | null };
+  type Data = { hull: string; shipTypeId: number; from: { ship: number | null; fit: string | null; name: string; own: boolean }; to: (Named & { own: boolean }) | null; own: Named[]; groups: Named[]; problem: string | null; guide: Guide | null };
   let { data, form }: { data: Data; form: { message?: string } | null } = $props();
 
   const { from, to, guide } = $derived(data);
   const start = $derived(from.ship === null ? { name: 'fit', value: from.fit! } : { name: 'schiff', value: String(from.ship) });
   const isDone = $derived(guide !== null && guide.out.length + guide.in.length + guide.load.length === 0);
+  const openOf = ({ id, own }: { id: string; own: boolean }) => (own ? `/fits/${id}` : `/werkbank?doktrin=${id}`);
   /** A list of more places nobody reads. */
   const PLACES = 3;
 </script>
@@ -111,9 +112,9 @@
       </form>
     {/if}
     <p class="links">
-      <a href={from.ship === null ? `/fits/${from.fit}` : `/werkbank?schiff=${from.ship}`}>{TEXTS.openFrom}</a>
-      {#if to}<a href={to.own ? `/fits/${to.id}` : `/werkbank?doktrin=${to.id}`}>{TEXTS.openTo}</a>{/if}
-      {#if to?.own && from.fit}<a href="/umbau?fit={to.id}&ziel={from.fit}">{TEXTS.back}</a>{/if}
+      <a href={from.ship === null ? openOf({ id: from.fit!, own: from.own }) : `/werkbank?schiff=${from.ship}`}>{TEXTS.openFrom}</a>
+      {#if to}<a href={openOf(to)}>{TEXTS.openTo}</a>{/if}
+      {#if to && from.fit}<a href="/umbau?fit={to.id}&ziel={from.fit}">{TEXTS.back}</a>{/if}
     </p>
   </div>
 </div>

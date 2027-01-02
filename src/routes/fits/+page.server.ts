@@ -67,7 +67,7 @@ export const load = (async (event) => {
   const own: (ListedFit & { id: string; tags: string[]; at: Date; refitOf?: string | null })[] = all.map(({ updatedAt, origin: _, ...fit }) => ({ ...fit, ...hullOf(fit.shipTypeId), at: updatedAt }));
   // Who is in which corporation may have changed since the last visit.
   await refreshRooms(accountId);
-  const shared: typeof own = (await sharedFits(getDb(), accountId)).map(({ roomId, room, kind, doctrine, ...fit }) => (
+  const shared: typeof own = (await sharedFits(getDb(), accountId)).map(({ roomId, room, kind, doctrine, refits: _, ...fit }) => (
     { ...fit, ...hullOf(fit.shipTypeId), tags: [], from: { source: SOURCE_OF[kind], id: roomId, name: room, doctrine } }));
   const { typ: asked, ...view } = readFitView(event.url.searchParams);
   const { groups, total, left, typ, classes, sources } = hull.data

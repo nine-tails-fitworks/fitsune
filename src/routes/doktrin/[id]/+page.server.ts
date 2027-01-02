@@ -1,6 +1,6 @@
 import { error, fail, redirect, type Actions, type RequestEvent, type ServerLoad } from '@sveltejs/kit';
 import { z } from 'zod';
-import { doctrineParts } from '../../../lib/doctrine/text.ts';
+import { doctrineParts, hasRolled } from '../../../lib/doctrine/text.ts';
 import { DOCTRINE_TEXTS, type DoctrineFit } from '../../../lib/doctrine/types.ts';
 import { texts } from '../../../lib/i18n.ts';
 import { wanted } from '../../../lib/market/parts.ts';
@@ -48,7 +48,7 @@ export const load = (async (event) => {
   if (who) startReadiness(getDb(), found.id);
   return {
     // With the content of the fits: the browser calculates them for the own pilots.
-    doctrine: { ...doctrine, positions: positions.map(({ fits, ...position }) => ({ ...position, fits: fits.map((fit) => ({ ...shown(fit), esf: fit.esf })) })) },
+    doctrine: { ...doctrine, positions: positions.map(({ fits, ...position }) => ({ ...position, fits: fits.map((fit) => ({ ...shown(fit), esf: fit.esf, refits: fit.refits.map(({ id, name, esf }) => ({ id, name, isRolled: hasRolled(esf) })) })) })) },
     difference: difference && { added: difference.added.map(shown), changed: difference.changed.map(shown), removed: difference.removed.map(shown) },
     rooms: doctrine.right === 'read' ? [] : await writableRooms(getDb(), accountId),
     lists: (await listLists(getDb(), accountId)).map(({ id, name }) => ({ id, name })),

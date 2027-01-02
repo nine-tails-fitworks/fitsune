@@ -5,8 +5,10 @@ export type Role = RoleName;
 export const ROLES = Object.keys(NAMES) as Role[];
 export const roleText = (role: Role) => NAMES[role];
 
+/** Another way to fit the same ship, which its pilot can change to. It counts nowhere as a fit of its own. */
+export type DoctrineRefit = { id: string; name: string; esf: string };
 /** `key` stays the same from version to version, `id` is new in each. */
-export type DoctrineFit = { id: string; key: string; name: string; shipTypeId: number; esf: string; note: string };
+export type DoctrineFit = { id: string; key: string; name: string; shipTypeId: number; esf: string; note: string; refits: DoctrineRefit[] };
 /** The first fit is the one that is counted, the others can be flown instead of it. */
 export type Position = { role: Role; count: number; required: boolean; fits: DoctrineFit[] };
 export type Doctrine = {

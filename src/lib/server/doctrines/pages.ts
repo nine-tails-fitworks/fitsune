@@ -54,7 +54,7 @@ const MAX_KEPT = 1000;
 const kept = new Map<string, Written>();
 
 /** What the engine says about these fits, by id. Throws FitRefused with the name of the one that cannot be read. */
-export async function readAll(accountId: string, fits: DoctrineFit[]): Promise<Map<string, Written>> {
+export async function readAll(accountId: string, fits: Pick<DoctrineFit, 'id' | 'name' | 'esf'>[]): Promise<Map<string, Written>> {
   const dir = await gameDataDir();
   const all = new Map<string, Written>();
   for (const { id, name, esf } of fits) {

@@ -14,7 +14,7 @@ const WRITTEN = { name: 'doctrine texts', max: 60, windowMs: 60_000 };
 
 const text = (body: string) => plain(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
-/** All fits as EFT, with `fit` only this one, with `abyss` also the values of mutated modules, with `einkauf` what has to be bought for all of them. */
+/** All fits as EFT, with `fit` only this one or this refit, with `abyss` also the values of mutated modules, with `einkauf` what has to be bought for all of them. */
 export const GET: RequestHandler = async (event) => {
   const { accountId } = requireSession(event);
   const id = doctrineIdOf(event);
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async (event) => {
   const doctrine = await doctrineFor(accountId, id, searchParams.get('fassung'));
   const fits = doctrine.positions.flatMap((position) => position.fits);
   const fitId = searchParams.get('fit');
-  const one = fitId === null ? null : fits.find((fit) => fit.id === fitId) ?? unknownDoctrine();
+  const one = fitId === null ? null : fits.flatMap((fit) => [fit, ...fit.refits]).find((fit) => fit.id === fitId) ?? unknownDoctrine();
   try {
     const isRolled = searchParams.has('abyss');
     if (one) return text(writeFit(one, (await readAll(accountId, [one])).get(one.id)!, isRolled));

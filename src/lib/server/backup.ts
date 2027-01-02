@@ -25,7 +25,7 @@ export const KEPT: readonly string[] = [
   'market_place', 'structure_access',
   'ai_consent', 'ai_key', 'ai_month', 'ai_notice', 'ai_owner', 'ai_question', 'ai_reached', 'ai_refusal', 'ai_share', 'ai_share_log', 'ai_used',
   'eve_group', 'room', 'membership', 'appointment', 'room_log', 'room_ended', 'invitation', 'room_ban', 'room_guest', 'circle_seen', 'room_declined',
-  'doctrine', 'doctrine_version', 'doctrine_position', 'doctrine_fit', 'readiness_asked',
+  'doctrine', 'doctrine_version', 'doctrine_position', 'doctrine_fit', 'doctrine_refit', 'readiness_asked',
   // Has the switch "Laufend aktuell halten". Its days are missing afterwards and load again as after a pause.
   'library_archive',
 ];

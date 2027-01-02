@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_ALTERNATIVES, MAX_COUNT, MAX_DELETED, MAX_DOCTRINES, MAX_FITS, MAX_POSITIONS, RESTORE_DAYS, ROLES, type Doctrine, type DoctrineFit, type Position, type Role } from '../../doctrine/types.ts';
+import { MAX_ALTERNATIVES, MAX_COUNT, MAX_DELETED, MAX_DOCTRINES, MAX_FITS, MAX_POSITIONS, RESTORE_DAYS, ROLES, type Doctrine, type DoctrineFit, type DoctrineRefit, type Position, type Role } from '../../doctrine/types.ts';
 import { texts } from '../../i18n.ts';
 import type { RoomKind } from '../../rooms/texts.ts';
 import { oneLine } from '../../sim/engine.ts';
@@ -12,7 +12,7 @@ import type { Refusal } from '../rooms/rooms.ts';
 
 export type { Refusal };
 /** What somebody who writes decides. The fits themselves come from the server, by their key. */
-export type DraftInput = { name: string; note: string; positions: { role: Role; count: number; required: boolean; fits: { key: string; name: string; note: string }[] }[] };
+export type DraftInput = { name: string; note: string; positions: { role: Role; count: number; required: boolean; fits: { key: string; name: string; note: string; /** Takes its refits out. */ withoutRefits?: boolean }[] }[] };
 
 const TEXTS = texts({
   de: {
@@ -42,7 +42,7 @@ const draftSchema = z.object({
         role: z.enum(ROLES),
         count: z.number(COUNT).int(COUNT).min(1, COUNT).max(MAX_COUNT, COUNT),
         required: z.boolean(),
-        fits: z.array(z.object({ key: z.uuid(), name: nameSchema, note: noteSchema(500) })).min(1).max(MAX_ALTERNATIVES, says('alternatives')),
+        fits: z.array(z.object({ key: z.uuid(), name: nameSchema, note: noteSchema(500), withoutRefits: z.boolean().optional() })).min(1).max(MAX_ALTERNATIVES, says('alternatives')),
       }),
     )
     .max(MAX_POSITIONS, says('positions'))
@@ -76,7 +76,9 @@ async function roomOf(sql: Sql, accountId: string, id: string): Promise<{ roomId
 }
 const unprovenIn = async (sql: Sql, accountId: string, roomId: string) => ((await leadIsProven(sql, accountId, roomId)) ? [] : [roomId]);
 
-const FITS = (sql: Query) => sql`(select json_agg(json_build_object('id', id, 'key', key, 'name', name, 'shipTypeId', ship_type_id, 'esf', esf, 'note', note) order by place)
+const REFITS = (sql: Query) => sql`(select coalesce(json_agg(json_build_object('id', id, 'name', name, 'esf', esf) order by place), '[]')
+  from doctrine_refit where fit_id = doctrine_fit.id)`;
+const FITS = (sql: Query) => sql`(select json_agg(json_build_object('id', id, 'key', key, 'name', name, 'shipTypeId', ship_type_id, 'esf', esf, 'note', note, 'refits', ${REFITS(sql)}) order by place)
   from doctrine_fit where version_id = doctrine_position.version_id and position = doctrine_position.place)`;
 const positionsOf = (sql: Query) => sql`(select coalesce(json_agg(json_build_object('role', role, 'count', count, 'required', required, 'fits', ${FITS(sql)}) order by place), '[]')
   from doctrine_position where version_id = version.id)`;
@@ -131,20 +133,23 @@ export async function createdDoctrines(sql: Sql, accountId: string): Promise<{ c
   return { created, unproven };
 }
 
-/** A single fit of any version this account may see. */
+/** Every fit of a version and every refit, by its own id. */
+const EACH = (sql: Query) => sql`(select id, version_id, name, ship_type_id, esf from doctrine_fit
+  union all select doctrine_refit.id, version_id, doctrine_refit.name, ship_type_id, doctrine_refit.esf from doctrine_refit join doctrine_fit on doctrine_fit.id = fit_id) each_fit`;
+/** A single fit of any version this account may see, or one of its refits. */
 export async function getDoctrineFit(sql: Sql, accountId: string, fitId: string): Promise<Pick<DoctrineFit, 'name' | 'shipTypeId' | 'esf'> | null> {
-  const [found] = await sql<{ id: string }[]>`select doctrine_id as id from doctrine_fit join doctrine_version on doctrine_version.id = version_id where doctrine_fit.id = ${fitId}
+  const [found] = await sql<{ id: string }[]>`select doctrine_id as id from ${EACH(sql)} join doctrine_version on doctrine_version.id = version_id where each_fit.id = ${fitId}
     and exists (select from doctrine join room_access using (room_id) where doctrine.id = doctrine_id and account_id = ${accountId})`;
   const room = found && (await roomOf(sql, accountId, found.id));
   if (!room) return null;
   const [fit] = await sql<Pick<DoctrineFit, 'name' | 'shipTypeId' | 'esf'>[]>`
-    select doctrine_fit.name, ship_type_id as "shipTypeId", esf from doctrine_fit join doctrine_version version on version.id = version_id join doctrine on doctrine.id = doctrine_id
+    select each_fit.name, ship_type_id as "shipTypeId", esf from ${EACH(sql)} join doctrine_version version on version.id = version_id join doctrine on doctrine.id = doctrine_id
       join ${mine(sql, accountId, room.unproven)} on mine.room_id = doctrine.room_id
-    where doctrine_fit.id = ${fitId} and ${visible(sql)} and (fc or number is not null)`;
+    where each_fit.id = ${fitId} and ${visible(sql)} and (fc or number is not null)`;
   return fit ?? null;
 }
 
-export type SharedFit = Pick<DoctrineFit, 'id' | 'name' | 'shipTypeId'> & { doctrine: string; roomId: string; room: string; kind: RoomKind; at: Date };
+export type SharedFit = Pick<DoctrineFit, 'id' | 'name' | 'shipTypeId'> & { refits: { id: string; name: string }[]; doctrine: string; roomId: string; room: string; kind: RoomKind; at: Date };
 
 /**
  * The fits in the newest versions of all doctrines this account may read, the last published first, without drafts and
@@ -153,7 +158,8 @@ export type SharedFit = Pick<DoctrineFit, 'id' | 'name' | 'shipTypeId'> & { doct
 export async function sharedFits(sql: Query, accountId: string): Promise<SharedFit[]> {
   const rows = await sql<{ roomId: string }[]>`select distinct room_id as "roomId" from room_access where account_id = ${accountId} and is_lead and kind <> 'friends'`;
   const fits = await sql<SharedFit[]>`
-    select doctrine_fit.id, doctrine_fit.name, ship_type_id as "shipTypeId", version.name as doctrine, room.id as "roomId", room.name as room, room.kind, published_at as at
+    select doctrine_fit.id, doctrine_fit.name, ship_type_id as "shipTypeId", version.name as doctrine, room.id as "roomId", room.name as room, room.kind, published_at as at,
+      (select coalesce(json_agg(json_build_object('id', id, 'name', name) order by place), '[]') from doctrine_refit where fit_id = doctrine_fit.id) as refits
     from doctrine join room on room.id = doctrine.room_id join ${mine(sql, accountId, rows.map(({ roomId }) => roomId))} on mine.room_id = doctrine.room_id
       cross join lateral (select * from doctrine_version where doctrine_id = doctrine.id and number is not null order by number desc limit 1) version
       join doctrine_fit on version_id = version.id
@@ -217,7 +223,8 @@ export async function inDoctrine<T>(
   }, options);
 }
 
-type Content = Pick<Doctrine, 'name' | 'note'> & { positions: (Omit<Position, 'fits'> & { fits: Omit<DoctrineFit, 'id'>[] })[] };
+/** What is written gets new ids. */
+export type Content = Pick<Doctrine, 'name' | 'note'> & { positions: (Omit<Position, 'fits'> & { fits: (Omit<DoctrineFit, 'id' | 'refits'> & { refits: Omit<DoctrineRefit, 'id'>[] })[] })[] };
 
 /** Where writing goes on, after the lock on the doctrine. */
 export async function contentOf(tx: Query, doctrineId: string): Promise<Content> {
@@ -232,8 +239,11 @@ export async function writeDraft(tx: Query, doctrineId: string, { name, note, po
   const [version] = await tx<{ id: string }[]>`insert into doctrine_version (doctrine_id, name, note) values (${doctrineId}, ${name}, ${note}) returning id`;
   if (positions.length > 0) {
     await tx`insert into doctrine_position ${tx(positions.map(({ role, count, required }, i) => ({ version_id: version!.id, place: i + 1, role, count, required })))}`;
-    await tx`insert into doctrine_fit ${tx(positions.flatMap(({ fits }, i) => fits.map(({ key, name, shipTypeId, esf, note }, j) => (
-      { version_id: version!.id, position: i + 1, place: j + 1, key, name, ship_type_id: shipTypeId, esf: renamedEsf({ name, esf }), note }))))}`;
+    const fits = positions.flatMap(({ fits }, i) => fits.map((fit, j) => ({ ...fit, id: crypto.randomUUID(), position: i + 1, place: j + 1 })));
+    await tx`insert into doctrine_fit ${tx(fits.map(({ id, position, place, key, name, shipTypeId, esf, note }) => (
+      { id, version_id: version!.id, position, place, key, name, ship_type_id: shipTypeId, esf: renamedEsf({ name, esf }), note })))}`;
+    const refits = fits.flatMap(({ id, refits }) => refits.map(({ name, esf }, i) => ({ fit_id: id, place: i + 1, name, esf: renamedEsf({ name, esf }) })));
+    if (refits.length > 0) await tx`insert into doctrine_refit ${tx(refits)}`;
   }
   const [row] = await tx<{ revision: number }[]>`update doctrine set revision = revision + 1 where id = ${doctrineId} returning revision`;
   return row!.revision;
@@ -278,7 +288,13 @@ export async function saveDraft(sql: Sql, accountId: string, id: string, draft: 
     const known = new Map((await contentOf(tx, id)).positions.flatMap(({ fits }) => fits.map((fit) => [fit.key, fit] as const)));
     const { name, note, positions } = parsed.data;
     if (positions.some(({ fits }) => fits.some(({ key }) => !known.has(key)))) return 'CHANGED';
-    return { revision: await writeDraft(tx, id, { name, note, positions: positions.map((position) => ({ ...position, fits: position.fits.map((fit) => ({ ...known.get(fit.key)!, ...fit })) })) }) };
+    return { revision: await writeDraft(tx, id, { name, note, positions: positions.map((position) => ({
+      ...position,
+      fits: position.fits.map(({ withoutRefits, ...fit }) => {
+        const stored = known.get(fit.key)!;
+        return { ...stored, ...fit, refits: withoutRefits ? [] : stored.refits };
+      }),
+    })) }) };
   });
 }
 

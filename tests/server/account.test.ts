@@ -233,6 +233,7 @@ test('every column of the database is either exported or named as left out', asy
   const [version] = await sql`insert into doctrine_version (doctrine_id, number, published_at, name, note, change) values (${doctrine!.id}, 1, now(), 'Doktrin', 'Notiz', 'neu') returning id`;
   await sql`insert into doctrine_position (version_id, place, role, count, required) values (${version!.id}, 1, 'damage', 3, true)`;
   await sql`insert into doctrine_fit (version_id, position, place, key, name, ship_type_id, esf, note) values (${version!.id}, 1, 1, gen_random_uuid(), 'Fit', 587, 'x', 'y')`;
+  await sql`insert into doctrine_refit (fit_id, place, name, esf) select id, 1, 'Refit', 'z' from doctrine_fit`;
   await sql`insert into readiness (room_id, character_id, doctrine_fit_id, can_fly, ready, skills_at, assets_at, build) select ${room!.id}, ${MARA}, id, true, false, now(), now(), '14.0.0' from doctrine_fit`;
   await sql`insert into readiness_asked (room_id, character_id, doctrine_id, version_id, day, doctrine, fits) values (${room!.id}, ${MARA}, ${doctrine!.id}, ${version!.id}, '2026-01-01', 'Doktrin', 1)`;
   const account = JSON.parse(await whole(await exportAccount(sql, accountId)));
@@ -284,6 +285,7 @@ test('every column of the database is either exported or named as left out', asy
     doctrine_version: state,
     doctrine_position: state.positions[0],
     doctrine_fit: state.positions[0].fits[0],
+    doctrine_refit: state.positions[0].fits[0].refits[0],
   } as Record<string, object>;
   /** Columns whose key in the export is not their own name in camel case. */
   const RENAMED: Record<string, string> = { 'asset.copy': 'blueprintCopy', 'character_token.updated_at': 'permissionsUpdatedAt', 'fit.parent_id': 'refitOf', 'doctrine.created_by': 'characterId', 'doctrine_version.number': 'version' };
@@ -385,6 +387,8 @@ test('every column of the database is either exported or named as left out', asy
     'doctrine_fit.version_id': 'given by the doctrine it is listed in',
     'doctrine_fit.position': 'given by the position it is listed in',
     'doctrine_fit.place': 'given by the order',
+    'doctrine_refit.fit_id': 'given by the fit it is listed in',
+    'doctrine_refit.place': 'given by the order',
     ...Object.fromEntries(['id', 'room_id', 'at', 'kind', 'actor_id', 'subject_id', 'role', 'doctrine_id', 'name'].map((name) => [`room_log.${name}`, 'belongs to the group, and names others'])),
     ...Object.fromEntries(['access_setting.one', 'access_setting.only_listed', ...['id', 'list', 'kind', 'eve_id', 'name', 'note', 'created_at'].map((name) => `access_entry.${name}`)].map((name) => [name, 'only in the export of the operator, see access.test.ts'])),
     'login_attempt.state_hash': 'login in progress for 10 minutes: hash of the state',

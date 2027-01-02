@@ -231,12 +231,20 @@ export async function fitCounts(sql: Query, accountId: string): Promise<Map<numb
   return new Map(rows.map(({ ship, count }) => [ship, count]));
 }
 
-/** The newest versions of the fits with exactly this tag, the last changed first. `all`: so many there are. */
-export async function fitsWithTag(sql: Query, accountId: string, tag: string, most: number): Promise<{ name: string; esf: string; all: number }[]> {
-  return sql<{ name: string; esf: string; all: number }[]>`
-    select name, esf, count(*) over ()::int as all
+/** The newest versions of its refits, by name. */
+export async function refitTexts(sql: Query, accountId: string, fitId: string): Promise<{ name: string; esf: string }[]> {
+  return sql<{ name: string; esf: string }[]>`
+    select name, esf from fit cross join lateral (select esf from fit_version where fit_id = fit.id order by number desc limit 1) as newest
+    where account_id = ${accountId} and parent_id = ${fitId} order by name, id limit ${MAX_REFITS}`;
+}
+
+/** The newest versions of the fits with exactly this tag, the last changed first. A refit comes with its fit when that one has the tag too. `all`: so many there are. */
+export async function fitsWithTag(sql: Query, accountId: string, tag: string, most: number): Promise<{ id: string; name: string; esf: string; all: number }[]> {
+  return sql<{ id: string; name: string; esf: string; all: number }[]>`
+    select id, name, esf, count(*) over ()::int as all
     from fit cross join lateral (select esf from fit_version where fit_id = fit.id order by number desc limit 1) as newest
-    where account_id = ${accountId} and ${tag} = any(tags) order by updated_at desc, id limit ${most}`;
+    where account_id = ${accountId} and ${tag} = any(tags)
+      and not exists (select from fit main where main.id = fit.parent_id and ${tag} = any(main.tags)) order by updated_at desc, id limit ${most}`;
 }
 
 /** The newest version unless a number is given. Null: no such fit in this account or no such version. */

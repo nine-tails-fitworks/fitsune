@@ -94,6 +94,7 @@ async function fill(sql: Sql, name = 'Mara') {
     const [version] = await tx`insert into doctrine_version (doctrine_id, number, published_at, name) values (${doctrine!.id}, 1, now(), 'D') returning id`;
     await tx`insert into doctrine_position values (${version!.id}, 1, 'damage', 1, true)`;
     const [part] = await tx`insert into doctrine_fit (version_id, position, place, key, name, ship_type_id, esf) values (${version!.id}, 1, 1, gen_random_uuid(), 'F', 587, 'x') returning id`;
+    await tx`insert into doctrine_refit (fit_id, place, name, esf) values (${part!.id}, 1, ${name}, 'y')`;
     await tx`insert into readiness (room_id, character_id, doctrine_fit_id, build) values (${r}, 1, ${part!.id}, '1')`;
     await tx`insert into readiness_asked values (${r}, 1, ${doctrine!.id}, ${version!.id}, '2026-12-28', 'D', 1)`;
     await tx`insert into library_archive (keeps, wanted_from, wanted_to, wanted_at) values (false, '2026-12-20', '2026-12-27', now())`;

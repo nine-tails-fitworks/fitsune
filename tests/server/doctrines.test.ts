@@ -7,7 +7,7 @@ import { archive, copyTo, createDoctrine, doctrinesIn, getDoctrine, getDoctrineF
 import { differenceOf, publish } from '../../src/lib/server/doctrines/versions.ts';
 import { readFit } from '../../src/lib/server/fits/reader.ts';
 import { reading } from '../../src/lib/server/fits/requests.ts';
-import { createFit, deleteFit, saveVersion, updateDetails } from '../../src/lib/server/fits/store.ts';
+import { createFit, deleteFit, saveVersion, setRefit, updateDetails } from '../../src/lib/server/fits/store.ts';
 import { leaveRoom } from '../../src/lib/server/rooms/rooms.ts';
 import { startFakeEve, type FakeEve } from '../../tools/fake-eve/server.ts';
 import { RIFTER } from '../helpers.ts';
@@ -100,6 +100,51 @@ describe('content', () => {
     await hangar(alpha, '[Rifter, fremd]', ['heute']);
     expect(await addFits(sql, fido, id, { tag: 'heute' })).toEqual({ added: 2, refused: [], incomplete: [] });
     expect((await draftOf(id)).positions.map(({ fits }) => fits[0]!.name).toSorted()).toEqual(['Example', 'Zweiter']);
+  });
+
+  test('a fit brings its refits: as copies that are published, compared, copied and taken out with it, and that count as no fit', async () => {
+    const main = await hangar(fido, RIFTER, ['Flotte']);
+    const other = await hangar(fido, '[Rifter, Nah dran]\nDamage Control I', ['Flotte']);
+    const alone = await hangar(fido, PUNISHER, ['Flotte']);
+    await setRefit(sql, fido, other, main);
+    const id = await drafted(fido, '');
+    // The refit comes with its fit and not once more.
+    expect(await addFits(sql, fido, id, { tag: 'Flotte' })).toMatchObject({ added: 2, refused: [] });
+    const fitsOf = (doctrine: Awaited<ReturnType<typeof draftOf>>) => doctrine.positions.flatMap(({ fits }) => fits);
+    const refitNames = async () => fitsOf(await draftOf(id)).flatMap(({ refits }) => refits.map(({ name }) => name));
+    expect(await refitNames()).toEqual(['Nah dran']);
+    const [refit] = fitsOf(await draftOf(id)).flatMap(({ refits }) => refits);
+    expect(refit!.esf).toContain('"Nah dran"');
+    // As long as it is a draft only FCs can read it, by whatever way.
+    expect(await getDoctrineFit(sql, fido, refit!.id)).toMatchObject({ name: 'Nah dran', shipTypeId: 587 });
+    expect(await getDoctrineFit(sql, alpha, refit!.id)).toBeNull();
+    await published(id);
+    expect(await getDoctrineFit(sql, alpha, refit!.id)).toMatchObject({ name: 'Nah dran' });
+    expect(await getDoctrineFit(sql, gero, refit!.id)).toBeNull();
+    const shared = await sharedFits(sql, alpha);
+    expect(shared).toHaveLength(2);
+    expect(shared.flatMap(({ refits }) => refits)).toEqual([{ id: refit!.id, name: 'Nah dran' }]);
+
+    // Saving keeps them, and what becomes of the own one changes nothing.
+    await deleteFit(sql, fido, other);
+    await touched(id);
+    expect(await refitNames()).toEqual(['Nah dran']);
+    const copy = await copyTo(sql, fido, id, room);
+    expect(fitsOf((await getDoctrine(sql, fido, (copy as { id: string }).id, 'draft'))!).flatMap(({ refits }) => refits)).toMatchObject([{ name: 'Nah dran' }]);
+    // Taken anew it has the refits of now, and that is a change of the fit.
+    const key = fitsOf(await draftOf(id)).find(({ shipTypeId }) => shipTypeId === 587)!.key;
+    const far = await hangar(fido, '[Rifter, Weit weg]\nGyrostabilizer I');
+    await setRefit(sql, fido, far, main);
+    await addFits(sql, fido, id, { fitIds: [main] }, key);
+    expect(await refitNames()).toEqual(['Weit weg']);
+    await published(id);
+    expect((await differenceOf(sql, fido, (await getDoctrine(sql, fido, id))!))!.changed.map((fit) => fit.key)).toEqual([key]);
+
+    const draft = await draftOf(id);
+    const input = inputOf(draft);
+    await saveDraft(sql, fido, id, { ...input, positions: input.positions.map((position) => ({ ...position, fits: position.fits.map((fit) => ({ ...fit, withoutRefits: true })) })) }, draft.revision);
+    expect(await refitNames()).toEqual([]);
+    expect(await getDoctrineFit(sql, fido, alone)).toBeNull();
   });
 
   test('a fit of somebody else and an unknown one are the same', async () => {

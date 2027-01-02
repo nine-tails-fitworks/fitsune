@@ -1,5 +1,5 @@
 import { hasHead, shipsIn, splitFits } from '../../doctrine/text.ts';
-import { MAX_FITS, MAX_POSITIONS, type DoctrineFit } from '../../doctrine/types.ts';
+import { MAX_FITS, MAX_POSITIONS } from '../../doctrine/types.ts';
 import { texts } from '../../i18n.ts';
 import { missingItems } from '../../bench/texts.ts';
 import { FitImportError } from '../../sim/engine.ts';
@@ -8,8 +8,8 @@ import { textsInFile } from '../fits/game-file.ts';
 import { readPasted, type ReadFit } from '../fits/reader.ts';
 import { explain, reading } from '../fits/requests.ts';
 import { serverSde } from '../fits/ships.ts';
-import { FitRefused, fitsWithTag, getFit } from '../fits/store.ts';
-import { contentOf, inDoctrine, writeDraft, type Refusal } from './store.ts';
+import { FitRefused, fitsWithTag, getFit, refitTexts } from '../fits/store.ts';
+import { contentOf, inDoctrine, writeDraft, type Content, type Refusal } from './store.ts';
 
 export const MAX_TEXT = 262_144;
 
@@ -57,7 +57,7 @@ export type Added = {
 };
 
 /**
- * Copies fits into the draft, each as a position of its own. Those of the account come without note and tags. `replaces`:
+ * Copies fits into the draft, each as a position of its own. Those of the account come with their refits, without note and tags. `replaces`:
  * the key of a fit that gets the state of the first one instead, and keeps its place, name and note.
  */
 export async function addFits(
@@ -75,14 +75,14 @@ export async function addFits(
   if (unknown > 0) result.refused.push({ name: TEXTS.fits(unknown), reason: TEXTS.unknown });
   if (before) result.refused.push({ name: titleOf(before), reason: TEXTS.before });
   result.refused.push(...headless);
-  const read: Omit<DoctrineFit, 'id'>[] = [];
-  for (const [i, { name, text, unknown: parts = [] }] of given.entries()) {
+  const read: Content['positions'][number]['fits'] = [];
+  for (const [i, { name, text, unknown: parts = [], refits = [] }] of given.entries()) {
     try {
       const fit = await reading(accountId, () => readPasted(text));
       const called = name ?? fit.name;
       if ([...called].length > 200) throw new FitRefused(400, TEXTS.longName);
       if (fit.missing.length + parts.length > 0) result.incomplete.push({ name: called, missing: missingItems([...fit.missing, ...parts]).trim() });
-      read.push({ key: crypto.randomUUID(), name: called, shipTypeId: fit.shipTypeId, esf: fit.esf, note: '' });
+      read.push({ key: crypto.randomUUID(), name: called, shipTypeId: fit.shipTypeId, esf: fit.esf, note: '', refits });
     } catch (error) {
       result.refused.push({ name: name ?? titleOf(text), reason: explain(error).message });
       // Anything else than the fit itself would stop the next one too.
@@ -100,7 +100,7 @@ export async function addFits(
     if (replaces) {
       const fit = content.positions.flatMap(({ fits }) => fits).find(({ key }) => key === replaces);
       if (!fit) return 'CHANGED';
-      Object.assign(fit, { esf: read[0]!.esf, shipTypeId: read[0]!.shipTypeId });
+      Object.assign(fit, { esf: read[0]!.esf, shipTypeId: read[0]!.shipTypeId, refits: read[0]!.refits });
     } else {
       content.positions.push(...read.map((fit) => ({ role: 'other' as const, count: 1, required: true, fits: [fit] })));
       // Somebody else was quicker.
@@ -127,10 +127,12 @@ function withoutHead(fits: string[]): Added['refused'] {
 }
 
 /** At most `free` of them. `more`: so many others there are. `before`: what stands before the first one in a text. `headless`: what cannot even be tried, and why. */
-async function givenBy(sql: Sql, accountId: string, source: Parameters<typeof addFits>[3], free: number): Promise<{ given: { name?: string; text: string; unknown?: ReadFit['missing'] }[]; more: number; unknown?: number; before?: string; headless?: Added['refused'] }> {
+async function givenBy(sql: Sql, accountId: string, source: Parameters<typeof addFits>[3], free: number): Promise<{ given: { name?: string; text: string; unknown?: ReadFit['missing']; refits?: { name: string; esf: string }[] }[]; more: number; unknown?: number; before?: string; headless?: Added['refused'] }> {
   if ('tag' in source) {
     const fits = await fitsWithTag(sql, accountId, source.tag, Math.max(1, free));
-    return { given: fits.slice(0, free).map(({ name, esf }) => ({ name, text: esf })), more: (fits[0]?.all ?? 0) - Math.min(free, fits.length) };
+    const given = [];
+    for (const { id, name, esf } of fits.slice(0, free)) given.push({ name, text: esf, refits: await refitTexts(sql, accountId, id) });
+    return { given, more: (fits[0]?.all ?? 0) - Math.min(free, fits.length) };
   }
   if ('fitIds' in source) {
     const ids = [...new Set(source.fitIds)];
@@ -138,7 +140,7 @@ async function givenBy(sql: Sql, accountId: string, source: Parameters<typeof ad
     let unknown = 0;
     for (const fitId of ids.slice(0, free)) {
       const fit = await getFit(sql, accountId, fitId);
-      if (fit) given.push({ name: fit.name, text: fit.esf });
+      if (fit) given.push({ name: fit.name, text: fit.esf, refits: await refitTexts(sql, accountId, fitId) });
       else unknown++;
     }
     return { given, unknown, more: ids.length - Math.min(free, ids.length) };

@@ -17,9 +17,9 @@ import { fitIdSchema, notFound, parsed, viewOf } from './view.ts';
 const TEXTS = texts({ de: { otherShip: 'Umbauen geht nur mit einem Fit für dasselbe Schiff.' }, en: { otherShip: 'You can only refit to a fit for the same ship.' } });
 
 type OwnFit = { id: string; name: string; shipTypeId: number; esf: string };
-export type From = { shipTypeId: number; ship: ShipContent; fit: null } | { shipTypeId: number; ship: null; fit: OwnFit };
-/** `own` is false for a fit in a doctrine of a group. */
+/** `own` is false for a fit in a doctrine of a group, and for its refits. */
 export type To = OwnFit & { own: boolean };
+export type From = { shipTypeId: number; ship: ShipContent; fit: null } | { shipTypeId: number; ship: null; fit: To };
 
 /** What the address names, null when it names nothing to start from. Anything foreign is the same as what does not exist. The caller has refreshed the groups. */
 export async function sidesOf(accountId: string, query: URLSearchParams): Promise<{ from: From; to: To | null } | null> {
@@ -30,15 +30,19 @@ export async function sidesOf(accountId: string, query: URLSearchParams): Promis
     const own = (id.success && (await ownShip(getDb(), accountId, id.data))) || error(404, HANGAR_TEXTS.gone);
     from = { shipTypeId: own.type, ship: own, fit: null };
   } else if (fit) {
-    const own = (await getFit(getDb(), accountId, parsed(fitIdSchema, fit))) ?? notFound();
-    from = { shipTypeId: own.shipTypeId, ship: null, fit: own };
+    const found = await fitOf(accountId, fit);
+    from = { shipTypeId: found.shipTypeId, ship: null, fit: found };
   } else return null;
   if (!wanted) return { from, to: null };
-  const id = parsed(fitIdSchema, wanted);
-  const own = await getFit(getDb(), accountId, id);
-  const to = own ? { ...own, own: true } : { ...((await getDoctrineFit(getDb(), accountId, id)) ?? notFound()), id, own: false };
+  const to = await fitOf(accountId, wanted);
   if (to.shipTypeId !== from.shipTypeId) error(400, TEXTS.otherShip);
   return { from, to };
+}
+
+async function fitOf(accountId: string, given: string): Promise<To> {
+  const id = parsed(fitIdSchema, given);
+  const own = await getFit(getDb(), accountId, id);
+  return own ? { ...own, own: true } : { ...((await getDoctrineFit(getDb(), accountId, id)) ?? notFound()), id, own: false };
 }
 
 /** What is in a fit. Implants and boosters stay with the pilot, and the ship stays anyway. */

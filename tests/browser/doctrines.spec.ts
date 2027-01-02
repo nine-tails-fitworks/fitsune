@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import postgres from 'postgres';
 import { RIFTER } from '../helpers.ts';
 import { place, placeGroups, placeRoom } from '../server/room-cast.ts';
-import { changeFit, expect, slowScripts, test } from './server.ts';
+import { changeFit, expect, slowScripts, test, tool } from './server.ts';
 
 const [LEADER, MEMBER, NIGHT] = [90000074, 90000075, 98000001];
 const SHOTS = process.env.SHOTS_DIR;
@@ -362,4 +362,58 @@ test('own fits are found by typing, and a file of the game adds its fits', async
   await press(page, 'Dazunehmen');
   await expect(status(page)).toContainText('3 Fits sind dazugekommen.');
   for (const name of ['Ratte', 'Jäger', 'Aus der Datei']) await expect(page.getByRole('textbox', { name: `Name von ${name}`, exact: true })).toBeVisible();
+});
+
+test('a fit brings its refits into a doctrine, and its pilots see them and the way there and back', async ({ page, app, login, browser }) => {
+  test.setTimeout(90_000);
+  await login(page, LEADER);
+  // Left over when this runs once more.
+  await sql`delete from fit where account_id = (select account_id from character where id = ${LEADER})`;
+  await page.goto(`${app.url}/fits`);
+  await page.getByLabel(/^Fit als Text/).fill('[Rifter, Beamer]\n125mm Gatling AutoCannon I\n125mm Gatling AutoCannon I');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.waitForURL(/\/fits\/[0-9a-f-]{36}$/);
+  await page.goto(`${page.url()}/refits`);
+  await page.getByLabel(/^Name, zum Beispiel/).fill('Long Range');
+  await page.getByRole('button', { name: 'Refit anlegen' }).click();
+  await page.waitForURL(/\/fits\/[0-9a-f-]{36}$/);
+  await tool(page, 'Fit als Text ändern');
+  await page.getByRole('textbox', { name: /^Fit als Text/ }).fill('[Rifter, Long Range]\n280mm Howitzer Artillery I\n280mm Howitzer Artillery I');
+  await page.getByRole('button', { name: 'Als neue Version speichern' }).click();
+  await expect(page.getByText('Gespeichert als Version 2.').first()).toBeVisible();
+
+  await begun(page, app.url, 'Mit Umbau', SECOND);
+  const editor = page.url().replace(/\?.*/, '');
+  await page.getByRole('checkbox', { name: 'Beamer (Rifter)', exact: true }).check();
+  await press(page, 'Dazunehmen');
+  await expect(status(page)).toContainText('1 Fit ist dazugekommen.');
+  await expect(page.getByText('Refit: Long Range')).toBeVisible();
+  await sound(page, 'refits-editor');
+  await press(page, 'Speichern und veröffentlichen');
+  await expect(status(page)).toContainText('Version 1 ist veröffentlicht.');
+
+  // A member, who has none of these fits.
+  const other = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
+  await login(other, MEMBER);
+  await other.goto(editor.replace('/bearbeiten', ''));
+  const row = other.locator('summary').filter({ hasText: 'Beamer' });
+  await expect(row).toContainText('+ 1 Refit');
+  await row.click();
+  await expect(other.getByRole('heading', { name: '1 Refit' })).toBeVisible();
+  await expect(other.getByRole('button', { name: /^EFT kopieren.*Long Range/ })).toBeVisible();
+  await sound(other, 'refits-doktrin');
+  await other.getByRole('link', { name: /^Umbau dorthin ?: Rifter, Long Range$/ }).click();
+  await expect(other.getByRole('region', { name: 'Einbauen' })).toContainText('2 × 280mm Howitzer Artillery I');
+  await expect(other.getByLabel('Umbauen auf')).toContainText('Long Range (Refit von „Beamer“) (Mit Umbau, Nachtschicht)');
+  await other.getByRole('link', { name: 'Rückweg zeigen' }).click();
+  await expect(other.getByRole('region', { name: 'Ausbauen' })).toContainText('2 × 280mm Howitzer Artillery I');
+  await other.getByRole('link', { name: 'Jetzigen Stand öffnen' }).click();
+  await expect(other).toHaveURL(/\/werkbank\?doktrin=/);
+  await other.context().close();
+
+  await page.goto(editor);
+  await page.getByRole('checkbox', { name: 'Beamer ohne Refits' }).check();
+  await press(page, 'Entwurf speichern');
+  await expect(status(page)).toContainText('Der Entwurf ist gespeichert.');
+  await expect(page.getByText('Refit: Long Range')).toHaveCount(0);
 });
