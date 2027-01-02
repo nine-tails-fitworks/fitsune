@@ -275,9 +275,9 @@
     font-size: 15px;
     line-height: 1.25;
     color: var(--cream);
-    background: #2a1b22;
+    background: var(--dark);
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     box-shadow: 0 6px 20px #000a;
   }
 
@@ -339,8 +339,8 @@
     color: var(--cream);
     text-align: start;
     background: var(--floor);
-    border: 1px solid #7fa59f;
-    border-radius: 8px;
+    border: 1px solid var(--outline);
+    border-radius: calc(8px * var(--round));
   }
 
   li > button:hover {
@@ -356,7 +356,7 @@
   }
 
   img {
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   small {
@@ -383,6 +383,6 @@
   .plain:not(:hover) {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 </style>

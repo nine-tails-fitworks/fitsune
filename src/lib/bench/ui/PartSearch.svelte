@@ -231,15 +231,15 @@
     scroll-margin-block: 2px;
     padding: 6px 12px;
     font-weight: 600;
-    color: var(--ink);
-    background: var(--cream);
-    border-radius: 4px 10px 10px;
+    color: var(--print);
+    background: var(--paper);
+    border-radius: calc(4px * var(--round)) calc(10px * var(--round)) calc(10px * var(--round));
     cursor: pointer;
   }
 
   /* Quiet, because Enter does not take the one under the mouse. */
   li:hover {
-    background: #ecdcbd;
+    background: var(--paper-hover);
   }
 
   /* Not only by its colour. */
@@ -251,7 +251,7 @@
 
   small {
     font-size: 14px;
-    color: #8c1f0b;
+    color: var(--bad-print);
   }
 
   li[aria-selected='true'] small {

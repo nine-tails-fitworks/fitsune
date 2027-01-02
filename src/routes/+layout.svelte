@@ -11,12 +11,13 @@
   import { sendAgain, sendOnce } from '../lib/forms.ts';
   import { startClock, timeText } from '../lib/clock.svelte.ts';
   import { PILOTS, type Synced } from '../lib/sync.ts';
+  import { THEMES, type Theme } from '../lib/theme.ts';
   import { thrown } from '../lib/bench/thrown.svelte.ts';
   import { keepTouched, keepTyped, touch } from '../lib/typed.ts';
   import { words } from '#bench-words';
   import '../lib/styles/app.css';
 
-  let { children, data }: { children: Snippet; data: { locale: Locale; /** Only listed players may in, and this one is not logged in. */ closed: boolean; pilot: string | null; fakeEve: boolean; gameData: string | null; login: string | null; stamp: string; unread: number } } = $props();
+  let { children, data }: { children: Snippet; data: { locale: Locale; theme: Theme; /** Only listed players may in, and this one is not logged in. */ closed: boolean; pilot: string | null; fakeEve: boolean; gameData: string | null; login: string | null; stamp: string; unread: number } } = $props();
 
   // Another tab has changed the language, and the texts of this one were chosen when it was loaded. Or the server has a newer Fitsune than this tab.
   // Not after the answer of a form: it may hold a link that is shown only once.
@@ -180,6 +181,11 @@
           <button name="sprache" value={one} lang={one} title={LANGUAGES[one]}>{one.toUpperCase()}<span class="hidden">: {LANGUAGES[one]}</span></button>
         {/each}
       </form>
+      <form method="post" action="/design" class="language">
+        {#each THEMES.filter((one) => one !== data.theme) as one (one)}
+          <button name="design" value={one} title={texts.theme(texts.themes[one])}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg><span class="hidden">{texts.theme(texts.themes[one])}</span></button>
+        {/each}
+      </form>
       {#if data.pilot === null}
         {#if page.url.pathname !== '/'}<a href="/#freigabe">{texts.grant}</a>{/if}
         <form method="post" action="/auth/login"><button>{texts.login}</button></form>
@@ -240,7 +246,7 @@
     line-height: 1.2;
     color: var(--ink);
     background: var(--coral);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .bar,
@@ -274,7 +280,7 @@
 
   .bar a.brand {
     gap: 8px;
-    font: 700 30px / 1.1 var(--numbers);
+    font: var(--title);
   }
 
   /* All entries on one line leave less room, and so does a phone. */
@@ -309,7 +315,7 @@
     text-align: center;
     color: var(--ink);
     background: var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .pilot {
@@ -322,6 +328,21 @@
     color: inherit;
     background: none;
     border-color: transparent;
+  }
+
+  .language svg {
+    display: block;
+    margin: auto;
+  }
+
+  .language circle {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+
+  .language path {
+    fill: currentcolor;
   }
 
   .language button:hover {

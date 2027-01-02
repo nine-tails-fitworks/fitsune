@@ -66,7 +66,7 @@
     padding: 8px 14px 12px;
     background: var(--floor);
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   details {

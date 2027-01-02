@@ -129,7 +129,7 @@
   dl > div {
     position: relative;
     padding: 2px 4px 0 8px;
-    border-right: 2px solid #d9962a;
+    border-right: 2px solid var(--lamp-edge);
   }
 
   dl > div:last-child {

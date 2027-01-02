@@ -38,7 +38,7 @@
     text-align: start;
     background: var(--lamp);
     border: 0;
-    border-top: 2px solid #d9962a;
+    border-top: 2px solid var(--lamp-edge);
     border-radius: 0;
   }
 
@@ -62,7 +62,7 @@
     font-size: 14px;
     color: var(--cream);
     background: var(--ink);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   small {
@@ -117,7 +117,7 @@
       margin-left: -16px;
       padding: 2px 8px 5px 10px;
       border-top: 0;
-      border-left: 2px solid #d9962a;
+      border-left: 2px solid var(--lamp-edge);
     }
 
     .name {

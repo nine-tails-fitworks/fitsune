@@ -635,7 +635,7 @@
     margin: 0;
     padding: 10px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   @media (scripting: enabled) and (min-width: 1000px) {
@@ -649,7 +649,7 @@
     padding: 6px 12px;
     background: var(--floor);
     border-left: 5px solid var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .draft p {

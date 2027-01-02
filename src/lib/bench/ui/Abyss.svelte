@@ -280,7 +280,7 @@
   button:not(.apply, :hover) {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   button[aria-pressed='true']:not(:hover) {
@@ -311,7 +311,7 @@
     line-height: 1.2;
     background: var(--wall);
     border-left: 4px solid transparent;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   dl .better {
@@ -378,7 +378,7 @@
     align-items: center;
     padding: 6px 12px 8px;
     background: var(--wall);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   li b {

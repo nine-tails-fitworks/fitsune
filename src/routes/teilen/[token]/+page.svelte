@@ -172,7 +172,7 @@
     color: var(--ink);
     text-decoration: none;
     background: var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .button:hover {
@@ -206,8 +206,8 @@
 
   li img {
     flex: none;
-    background: #2a1b22;
-    border-radius: 5px;
+    background: var(--dark);
+    border-radius: calc(5px * var(--round));
   }
 
   @media (min-width: 760px) {

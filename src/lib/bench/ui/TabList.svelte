@@ -71,9 +71,9 @@
     white-space: nowrap;
     color: var(--cream);
     background: var(--floor);
-    border-color: #7fa59f;
+    border-color: var(--outline);
     border-bottom: 0;
-    border-radius: 8px 8px 0 0;
+    border-radius: calc(8px * var(--round)) calc(8px * var(--round)) 0 0;
   }
 
   /* Not only by its colour: its lower edge is open, too. */

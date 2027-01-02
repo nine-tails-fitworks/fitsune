@@ -94,7 +94,7 @@
   section {
     padding: 8px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .top {
@@ -177,7 +177,7 @@
     padding: 0 6px;
     color: var(--ink);
     background: var(--coral);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   ul {

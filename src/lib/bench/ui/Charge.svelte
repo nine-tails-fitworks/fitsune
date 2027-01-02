@@ -72,9 +72,9 @@
     font-size: 12px;
     line-height: 15px;
     color: var(--mark);
-    background: #1d1218;
+    background: var(--dark);
     border: 1px solid var(--mark);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   .em {

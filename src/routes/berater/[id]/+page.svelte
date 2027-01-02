@@ -259,7 +259,7 @@
     margin-bottom: 8px;
     padding: 6px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .state p {
@@ -340,7 +340,7 @@
     margin-top: 10px;
     padding: 2px 12px 8px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .unproven :global(h3) {
@@ -376,7 +376,7 @@
     margin-bottom: 6px;
     padding: 0 12px;
     border: 2px solid var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .turn[open] {
@@ -408,7 +408,7 @@
     margin: 0;
     padding: 0 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .open a {

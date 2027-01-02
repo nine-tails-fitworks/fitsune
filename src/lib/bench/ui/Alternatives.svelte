@@ -249,7 +249,7 @@
   .ways button {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   .ways button[aria-pressed='true'] {
@@ -279,7 +279,7 @@
     padding: 6px 10px;
     line-height: 1.2;
     background: var(--wall);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .now {
@@ -353,7 +353,7 @@
     padding: 6px 10px;
     background: var(--wall);
     border-left: 5px solid var(--coral);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   @media (max-width: 1100px) {

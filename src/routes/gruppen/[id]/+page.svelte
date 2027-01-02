@@ -595,8 +595,8 @@
     align-content: start;
     min-width: 0;
     padding: 2px 12px 10px;
-    border: 2px solid #c9a97c;
-    border-radius: 8px;
+    border: 2px solid var(--paper-line);
+    border-radius: calc(8px * var(--round));
   }
 
   .card .ships {
@@ -631,7 +631,7 @@
     white-space: nowrap;
     color: var(--cream);
     background: var(--wall);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .line {
@@ -694,7 +694,7 @@
 
   .members > .in > ul > li {
     padding-bottom: 6px;
-    border-bottom: 1px solid #c9a97c;
+    border-bottom: 1px solid var(--paper-line);
   }
 
   summary {

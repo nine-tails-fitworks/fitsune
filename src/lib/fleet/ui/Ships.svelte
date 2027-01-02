@@ -249,7 +249,7 @@
   section {
     padding: 8px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .top {
@@ -276,7 +276,7 @@
     align-items: center;
     padding: 4px 6px;
     background: var(--wall);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .out {

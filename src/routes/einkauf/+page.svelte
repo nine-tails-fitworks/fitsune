@@ -698,8 +698,8 @@
     line-height: 18px;
     color: var(--lamp);
     text-align: center;
-    border: 2px solid #7fa59f;
-    border-radius: 4px;
+    border: 2px solid var(--outline);
+    border-radius: calc(4px * var(--round));
   }
 
   .items .name small {

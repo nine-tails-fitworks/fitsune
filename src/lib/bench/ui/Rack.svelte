@@ -32,8 +32,8 @@
     padding: 2px 12px;
     font-size: 16px;
     color: var(--cream);
-    background: #2a1b22;
-    border-radius: 6px 6px 0 0;
+    background: var(--dark);
+    border-radius: calc(6px * var(--round)) calc(6px * var(--round)) 0 0;
   }
 
   .places {

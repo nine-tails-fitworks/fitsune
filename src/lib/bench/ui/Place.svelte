@@ -96,10 +96,10 @@
     font-weight: 400;
     color: inherit;
     text-align: start;
-    background: var(--cream);
+    background: var(--paper);
     border: 0;
-    border-radius: 4px 10px 10px;
-    box-shadow: 0 3px 0 #5a3520;
+    border-radius: calc(4px * var(--round)) calc(10px * var(--round)) calc(10px * var(--round));
+    box-shadow: var(--lift);
   }
 
   li:first-child > .place {
@@ -109,8 +109,8 @@
   .empty {
     min-height: 44px;
     color: var(--cream);
-    background: #4a2c19;
-    border: 2px dashed #d9b48a;
+    background: var(--empty);
+    border: 2px dashed var(--empty-edge);
     box-shadow: none;
   }
 
@@ -122,13 +122,13 @@
   /* On the wood and on the cards the yellow of the page is hard to see. */
   .place:focus-visible {
     outline-color: var(--cream);
-    box-shadow: 0 0 0 7px var(--ink);
+    box-shadow: 0 0 0 7px var(--print);
   }
 
   .wrong {
     box-shadow:
-      inset 5px 0 0 #a32a12,
-      0 3px 0 #5a3520;
+      inset 5px 0 0 var(--bad-mark),
+      var(--lift);
   }
 
   .marked:not(:focus-visible) {
@@ -148,8 +148,8 @@
     width: 32px;
     height: 32px;
     overflow: hidden;
-    background: #2a1b22;
-    border-radius: 6px;
+    background: var(--dark);
+    border-radius: calc(6px * var(--round));
   }
 
   .text {
@@ -178,7 +178,7 @@
 
   /* Not only by its sign: dark and struck. */
   .offline {
-    background: #c3b498;
+    background: var(--paper-off);
   }
 
   .offline .name {
@@ -204,6 +204,6 @@
 
   .problem {
     font-weight: 700;
-    color: #8c1f0b;
+    color: var(--bad-print);
   }
 </style>

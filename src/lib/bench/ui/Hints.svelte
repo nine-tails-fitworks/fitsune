@@ -75,9 +75,9 @@
     font-size: 15px;
     font-weight: 600;
     line-height: 1.25;
-    color: var(--ink);
-    background: var(--cream);
-    border-radius: 12px 12px 12px 2px;
+    color: var(--print);
+    background: var(--paper);
+    border-radius: calc(12px * var(--round)) calc(12px * var(--round)) calc(12px * var(--round)) calc(2px * var(--round));
   }
 
   div {
@@ -92,7 +92,7 @@
     font-size: 15px;
     color: var(--cream);
     background: var(--floor);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   button:hover {

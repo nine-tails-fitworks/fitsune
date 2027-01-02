@@ -35,7 +35,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     border: 2px solid var(--line);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .thick {
@@ -74,6 +74,6 @@
 
   .other {
     color: var(--ink);
-    background: #c9a97c;
+    background: var(--paper-line);
   }
 </style>

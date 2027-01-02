@@ -44,7 +44,7 @@
       color: var(--cream);
       background: none;
       border-color: transparent;
-      border-radius: 10px;
+      border-radius: calc(10px * var(--round));
     }
 
     .fold::after {
@@ -71,7 +71,7 @@
       min-height: 260px;
       padding: 12px 0;
       background: var(--floor);
-      border-color: #7fa59f;
+      border-color: var(--outline);
     }
 
     .strip::after {

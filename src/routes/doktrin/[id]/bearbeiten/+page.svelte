@@ -348,7 +348,7 @@
   }
 
   tbody {
-    border-top: 2px solid #c9a97c;
+    border-top: 2px solid var(--paper-line);
   }
 
   .position {

@@ -35,7 +35,7 @@
     margin: 8px 0 12px;
     padding: 8px 14px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   p {

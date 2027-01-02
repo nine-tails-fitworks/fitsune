@@ -122,9 +122,9 @@
     font-size: 15px;
     line-height: 1.25;
     color: var(--cream);
-    background: #2a1b22;
+    background: var(--dark);
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     box-shadow: 0 4px 14px #0009;
     pointer-events: none;
     visibility: hidden;

@@ -161,12 +161,12 @@
 
   input:focus-visible::-webkit-slider-thumb {
     border: 3px solid var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   input:focus-visible::-moz-range-thumb {
     border: 3px solid var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   svg {
@@ -189,7 +189,7 @@
   }
 
   .best {
-    fill: #6fc3b5;
+    fill: var(--live-soft);
     fill-opacity: 0.22;
   }
 

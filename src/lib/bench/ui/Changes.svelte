@@ -28,7 +28,7 @@
     line-height: 1.2;
     background: var(--floor);
     border-left: 4px solid transparent;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .better {

@@ -310,7 +310,7 @@ const ROUTES = [...new Set(
     .filter((file) => /(^|\/)\+(page\.svelte|server\.ts)$/.test(file))
     .map((file) => `/${dirname(file).replace(/^\.$/, '')}`),
 )];
-const OPEN = ['/', '/auth/login', '/auth/callback', '/auth/logout', '/auth/abgelehnt', '/health', '/daten/[version]/[file]', '/datenschutz', '/ueber', '/sprache'];
+const OPEN = ['/', '/auth/login', '/auth/callback', '/auth/logout', '/auth/abgelehnt', '/health', '/daten/[version]/[file]', '/datenschutz', '/ueber', '/sprache', '/design'];
 
 test('without a login only the start page, the login and files are open when only listed ones may in', async () => {
   expect(ROUTES.length).toBeGreaterThan(35);

@@ -206,7 +206,7 @@
     margin-bottom: 12px;
     padding: 10px 14px 14px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   section > p {
@@ -235,7 +235,7 @@
     margin: 8px 0;
     padding: 6px 12px 12px;
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .found :is(p, .one) {
@@ -254,7 +254,7 @@
     padding: 1px 7px;
     font-weight: 600;
     background: var(--wall);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .lists {

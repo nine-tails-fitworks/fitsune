@@ -19,12 +19,73 @@
   --lamp: #ffc145;
   /* For areas with --ink on them. As text on --wall it has too little contrast. */
   --coral: #e06a4c;
+  /* Text on the wall, and the area of a button under the mouse. */
   --cream: #fff0d6;
+  /* Text on --lamp, --coral and --cream. */
   --ink: #231519;
   --line: #0b1f22;
+  /* The outline of fields and buttons, bright enough to see where they end. */
+  --outline: #7fa59f;
+  --outline-soft: #7fa59f40;
+  --muted: #a9c9c2;
+  /* Cards, and what is printed on them. */
+  --paper: #fff0d6;
+  --paper-hover: #ecdcbd;
+  --paper-off: #c3b498;
+  --paper-line: #c9a97c;
+  --print: #231519;
+  --bad-print: #8c1f0b;
+  --bad-mark: #a32a12;
+  --hair: #23151933;
+  --lift: 0 3px 0 #5a3520;
   --board: #a56a3e;
+  --board-dot: #6f4124;
+  --board-edge: #5a3520;
+  /* Empty places and what floats above the board. */
+  --empty: #4a2c19;
+  --empty-edge: #d9b48a;
+  --dark: #2a1b22;
+  --lamp-edge: #d9962a;
+  /* Modules that are switched on. */
+  --live: #a8e6dc;
+  --live-soft: #6fc3b5;
+  --round: 1;
+  --title: 700 30px / 1.1 var(--numbers);
   --text: Barlow, 'Segoe UI', sans-serif;
   --numbers: 'Barlow Condensed', Barlow, 'Segoe UI', sans-serif;
+}
+
+/* After evecentral.space: almost black, grey panels with thin edges and square corners, silver instead of yellow. */
+:root[data-theme='central'] {
+  --wall: #101316;
+  --floor: #171b20;
+  --lamp: #dadfe4;
+  --cream: #f1f3f5;
+  --ink: #151a20;
+  --line: #363e46;
+  --outline: #727e89;
+  --outline-soft: #727e8940;
+  --muted: #b7bfc8;
+  --paper: #1b2025;
+  --paper-hover: #2b3239;
+  --paper-off: #23282d;
+  --paper-line: #4a545e;
+  --print: #f1f3f5;
+  --bad-print: #ffb39f;
+  --bad-mark: #e06a4c;
+  --hair: #ffffff2e;
+  --lift: 0 0 0 1px #363e46;
+  --board: #101316;
+  --board-dot: #101316;
+  --board-edge: #363e46;
+  --empty: #15191d;
+  --empty-edge: #727e89;
+  --dark: #15191d;
+  --lamp-edge: #8e9aa5;
+  --live: #9fd0e6;
+  --live-soft: #86a6be;
+  --round: 0;
+  --title: 600 28px / 1.15 var(--text);
 }
 
 *,
@@ -44,7 +105,7 @@ body {
 
 h1 {
   margin: 0;
-  font: 700 30px / 1.1 var(--numbers);
+  font: var(--title);
 }
 
 h2 {
@@ -113,8 +174,8 @@ textarea {
   color: inherit;
   background: var(--floor);
   /* Bright enough to see where the field ends. */
-  border: 2px solid #7fa59f;
-  border-radius: 8px;
+  border: 2px solid var(--outline);
+  border-radius: calc(8px * var(--round));
 }
 
 button {
@@ -143,7 +204,7 @@ button:hover {
 }
 
 .funnel:hover {
-  background: #7fa59f40;
+  background: var(--outline-soft);
 }
 
 /* Takes something away: an outline instead of the yellow area of all other buttons. */
@@ -180,17 +241,17 @@ input[type='checkbox'] {
   margin: 0;
   padding: 10px;
   list-style: none;
-  background: var(--board) radial-gradient(#6f4124 2.6px, transparent 3px) 0 0 / 22px 22px;
-  border-radius: 12px;
+  background: var(--board) radial-gradient(var(--board-dot) 2.6px, transparent 3px) 0 0 / 22px 22px;
+  border-radius: calc(12px * var(--round));
 }
 
 .card {
   min-width: 0;
   padding: 10px 12px;
-  color: var(--ink);
-  background: var(--cream);
-  border-radius: 4px 12px 12px;
-  box-shadow: 0 3px 0 #5a3520;
+  color: var(--print);
+  background: var(--paper);
+  border-radius: calc(4px * var(--round)) calc(12px * var(--round)) calc(12px * var(--round));
+  box-shadow: var(--lift);
 }
 
 .card a {
@@ -203,7 +264,7 @@ input[type='checkbox'] {
 }
 
 .card :focus-visible {
-  outline-color: var(--ink);
+  outline-color: var(--print);
 }
 
 pre {
@@ -215,7 +276,7 @@ pre {
   margin: 0;
   padding: 0 12px;
   background: var(--floor);
-  border-radius: 10px;
+  border-radius: calc(10px * var(--round));
 }
 
 .fold[open] {

@@ -265,7 +265,7 @@
   section {
     padding: 6px 12px 8px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .top {
@@ -290,8 +290,8 @@
     color: var(--cream);
     text-decoration: none;
     background: var(--wall);
-    border: 2px solid #7fa59f;
-    border-radius: 8px;
+    border: 2px solid var(--outline);
+    border-radius: calc(8px * var(--round));
   }
 
   .ways > :global(:is(button, a):hover) {
@@ -351,7 +351,7 @@
     padding: 0 6px;
     color: var(--ink);
     background: var(--coral);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   small {
@@ -375,7 +375,7 @@
     color: var(--cream);
     white-space: nowrap;
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   .places button:hover {
@@ -391,7 +391,7 @@
     padding: 0 6px;
     color: var(--ink);
     background: var(--lamp);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   /* Names of stations and structures are long. All of it is in the title and above. */
@@ -576,7 +576,7 @@
     padding: 2px 10px 4px;
     line-height: 1.2;
     background: var(--wall);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .with {

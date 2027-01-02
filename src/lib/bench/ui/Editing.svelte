@@ -712,7 +712,7 @@
     padding: 6px 10px;
     background: var(--floor);
     border: 3px solid var(--line);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .buttons {
@@ -766,7 +766,7 @@
     min-height: 44px;
     color: var(--ink);
     background: var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   /* There Bench.svelte has it beside or below the board. */
@@ -788,9 +788,9 @@
   }
 
   .buttons :global(button[aria-disabled='true']) {
-    color: #a9c9c2;
+    color: var(--muted);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
     border-style: dashed;
     cursor: default;
   }

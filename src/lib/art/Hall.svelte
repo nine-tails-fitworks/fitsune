@@ -50,6 +50,21 @@
     height: 100%;
   }
 
+  /* No workshop but space: a star behind dust, with the streak of light of a lens. */
+  :global(:root[data-theme='central']) .hall {
+    background:
+      radial-gradient(circle at 72% 50%, #fffffff0 0 1.5%, #cfe0ffb0 4%, transparent 11%),
+      radial-gradient(60% 9% at 72% 50%, #ffc98ac0, #e59a4a50 45%, transparent 75%),
+      radial-gradient(22% 75% at 72% 50%, #7f9fd070, transparent 75%),
+      radial-gradient(30% 90% at 84% 78%, #3f7f8f50, transparent 75%),
+      radial-gradient(26% 80% at 60% 18%, #6a5a9a50, transparent 75%),
+      var(--wall);
+  }
+
+  :global(:root[data-theme='central']) .hall > svg {
+    display: none;
+  }
+
   .content {
     position: relative;
     display: flex;

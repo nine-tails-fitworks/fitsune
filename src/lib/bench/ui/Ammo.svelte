@@ -160,7 +160,7 @@
   section {
     padding: 6px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   h2 {
@@ -229,7 +229,7 @@
   .filter button:not(:hover, [aria-pressed='true']) {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   /* Not only by its colour. */
@@ -238,9 +238,9 @@
   }
 
   .unload[aria-disabled='true'] {
-    color: #a9c9c2;
+    color: var(--muted);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
     border-style: dashed;
     cursor: default;
   }
@@ -270,7 +270,7 @@
   }
 
   li button:hover {
-    border-color: #7fa59f;
+    border-color: var(--outline);
     background: var(--wall);
   }
 
@@ -282,7 +282,7 @@
     padding: 0 6px;
     color: var(--ink);
     background: var(--lamp);
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   .number {
@@ -294,13 +294,13 @@
     height: 4px;
     overflow: hidden;
     background: #ffffff1f;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 calc(3px * var(--round)) calc(3px * var(--round)) 0;
   }
 
   .bar span {
     display: block;
     height: 100%;
-    background: #6fc3b5;
+    background: var(--live-soft);
     border-radius: inherit;
   }
 </style>

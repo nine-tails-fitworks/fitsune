@@ -311,7 +311,7 @@
     gap: 8px;
     padding: 0 12px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .top {
@@ -378,7 +378,7 @@
     gap: 6px;
     padding: 8px 10px 10px;
     background: var(--wall);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   article button {

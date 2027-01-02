@@ -220,7 +220,7 @@
     padding: 6px 12px;
     background: var(--floor);
     border-left: 6px solid var(--coral);
-    border-radius: 4px 10px 10px 4px;
+    border-radius: calc(4px * var(--round)) calc(10px * var(--round)) calc(10px * var(--round)) calc(4px * var(--round));
   }
 
   h2 {
@@ -260,7 +260,7 @@
     min-width: 0;
     container-type: inline-size;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   h3 {
@@ -281,7 +281,7 @@
     text-align: start;
     background: none;
     border: 0;
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   h3 button:hover {
@@ -320,7 +320,7 @@
 
   svg:not(.bar) {
     fill: none;
-    stroke: #a8e6dc;
+    stroke: var(--live);
     stroke-width: 1.6;
     stroke-linejoin: round;
     stroke-linecap: round;

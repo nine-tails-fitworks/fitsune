@@ -453,7 +453,7 @@
     padding: 0 8px;
     font-size: 15px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .yes {
@@ -476,7 +476,7 @@
     gap: 4px;
     margin-top: 10px;
     padding-left: 10px;
-    border-left: 4px solid #c9a97c;
+    border-left: 4px solid var(--paper-line);
   }
 
   .refits h4 {
@@ -541,8 +541,8 @@
 
   .fit {
     padding: 0 10px;
-    border: 2px solid #c9a97c;
-    border-radius: 8px;
+    border: 2px solid var(--paper-line);
+    border-radius: calc(8px * var(--round));
   }
 
   .fit + .fit {
@@ -666,7 +666,7 @@
     font-weight: 600;
     text-decoration: none;
     border: 2px solid;
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .card a.button:hover {

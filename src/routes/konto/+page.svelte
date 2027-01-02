@@ -205,7 +205,7 @@
     margin-top: 16px;
     padding: 10px 14px;
     border: 3px solid var(--coral);
-    border-radius: 12px;
+    border-radius: calc(12px * var(--round));
   }
 
   .delete form {

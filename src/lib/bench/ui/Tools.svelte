@@ -64,6 +64,6 @@
   .apart {
     margin-top: 8px;
     padding-top: 10px;
-    border-top: 2px solid #7fa59f;
+    border-top: 2px solid var(--outline);
   }
 </style>

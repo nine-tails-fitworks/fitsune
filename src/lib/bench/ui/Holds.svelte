@@ -146,8 +146,8 @@
     min-width: 0;
     max-width: 100%;
     padding: 0 0 0 8px;
-    background: #2a1b22;
-    border-radius: 8px;
+    background: var(--dark);
+    border-radius: calc(8px * var(--round));
   }
 
   h3 {
@@ -225,7 +225,7 @@
     text-align: start;
     background: #ffffff14;
     border: 0;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   button.tile:hover {
@@ -242,8 +242,8 @@
     flex: none;
     width: 26px;
     height: 26px;
-    background: #2a1b22;
-    border-radius: 5px;
+    background: var(--dark);
+    border-radius: calc(5px * var(--round));
   }
 
   .text {
@@ -270,7 +270,7 @@
   }
 
   button.tile:hover .problem {
-    color: #8c1f0b;
+    color: var(--bad-print);
   }
 
   .wrong {
@@ -315,14 +315,14 @@
       height: 46px;
       padding: 0;
       overflow: hidden;
-      background: #17323a;
-      box-shadow: inset 0 0 0 1px #7fa59f;
+      background: var(--wall);
+      box-shadow: inset 0 0 0 1px var(--outline);
     }
 
     :global(.round ~ .side) .tile img {
       width: 46px;
       height: 46px;
-      border-radius: 6px;
+      border-radius: calc(6px * var(--round));
     }
 
     /* Over the picture, which would cover a shadow. */
@@ -330,12 +330,12 @@
       position: absolute;
       inset: 0;
       content: '';
-      border-radius: 6px;
-      box-shadow: inset 0 0 0 1px #7fa59f;
+      border-radius: calc(6px * var(--round));
+      box-shadow: inset 0 0 0 1px var(--outline);
     }
 
     :global(.round ~ .side) .empty::after {
-      border: 2px dashed #7fa59f;
+      border: 2px dashed var(--outline);
       box-shadow: none;
     }
 
@@ -367,8 +367,8 @@
       font: 700 14px / 1 var(--numbers);
       color: var(--cream);
       white-space: nowrap;
-      background: #2a1b22;
-      border-radius: 4px;
+      background: var(--dark);
+      border-radius: calc(4px * var(--round));
     }
 
     :global(.round ~ .side) .long {
@@ -395,8 +395,8 @@
       right: 4px;
       z-index: 1;
       padding: 0 2px;
-      background: #2a1b22;
-      border-radius: 4px;
+      background: var(--dark);
+      border-radius: calc(4px * var(--round));
     }
 
     :global(.round ~ .side) .plus {
@@ -419,9 +419,9 @@
     font-size: 15px;
     line-height: 1.25;
     color: var(--cream);
-    background: #2a1b22;
+    background: var(--dark);
     border: 2px solid var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
     box-shadow: 0 4px 14px #0009;
     pointer-events: none;
   }

@@ -85,8 +85,8 @@
     display: flex;
     gap: 2px;
     padding: 2px;
-    background: #2a1b22;
-    border-radius: 9px;
+    background: var(--dark);
+    border-radius: calc(9px * var(--round));
     translate: 0 -50%;
   }
 
@@ -108,7 +108,7 @@
     color: var(--cream);
     background: var(--wall);
     border: 1px solid var(--cream);
-    border-radius: 7px;
+    border-radius: calc(7px * var(--round));
   }
 
   button:hover {

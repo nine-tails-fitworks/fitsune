@@ -89,8 +89,8 @@ test('the privacy page and the log of a group say that the names of bans and inv
   expect(await page(`/gruppen/${roomId}`, 'en')).toContain('In entries about bans and invitations the name stays as long as the entry, also after the end of the ban or invitation and after the account is deleted.');
 }, 60_000);
 
-test('the privacy page names the cookie of the language in both languages', async () => {
+test('the privacy page names the cookies of the language and the theme in both languages', async () => {
   const page = async (language: string) => plain(await (await world.app.client().fetch('/datenschutz', { headers: { 'accept-language': language } })).text());
-  expect(await page('de')).toContain('Ein drittes mit dem Namen „sprache“ gibt es auch ohne Anmeldung: Es merkt sich ein Jahr lang die Sprache, die du gewählt hast, und sonst nichts.');
-  expect(await page('en')).toContain('A third one with the name “sprache” exists without a login, too: for one year it remembers the language you have chosen, and nothing else.');
+  expect(await page('de')).toContain('Ein drittes mit dem Namen „sprache“ gibt es auch ohne Anmeldung: Es merkt sich ein Jahr lang die Sprache, die du gewählt hast, und sonst nichts. Ein viertes mit dem Namen „design“ merkt sich genauso das Aussehen');
+  expect(await page('en')).toContain('A third one with the name “sprache” exists without a login, too: for one year it remembers the language you have chosen, and nothing else. A fourth one with the name “design” remembers in the same way the look');
 });

@@ -370,7 +370,7 @@
     padding: 2px 12px 6px;
     color: var(--cream);
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .left,
@@ -484,7 +484,7 @@
     padding-inline: 6px;
     color: var(--ink);
     background: var(--coral);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   /* Off it has the colour of what is wrong: without it the ship does far less than it can. */
@@ -522,7 +522,7 @@
     text-align: end;
     background: none;
     border: 0;
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   .much .label {
@@ -601,7 +601,7 @@
     align-items: start;
     position: relative;
     padding: 5px;
-    color: var(--ink);
+    color: var(--print);
     container: slots / inline-size;
   }
 
@@ -692,15 +692,15 @@
     font-size: 15px;
     color: var(--cream);
     background: var(--floor);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   .views button:first-child {
-    border-radius: 10px 0 0 10px;
+    border-radius: calc(10px * var(--round)) 0 0 calc(10px * var(--round));
   }
 
   .views button:last-child {
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 calc(10px * var(--round)) calc(10px * var(--round)) 0;
   }
 
   .views button[aria-pressed='true'] {
@@ -733,7 +733,7 @@
     font: 700 22px / 1 var(--numbers);
     color: var(--cream);
     background: var(--floor);
-    border-color: #7fa59f;
+    border-color: var(--outline);
     border-radius: 50%;
   }
 
@@ -848,9 +848,9 @@
             transparent calc(100% - 22px - var(--p)) calc(100% - 14px),
             var(--floor) calc(100% - 13px)
           ),
-          linear-gradient(45deg, transparent calc(50% - 3px), #7fa59f 0 calc(50% + 3px), transparent 0),
-          linear-gradient(-45deg, var(--line) calc(50% - 3px), #7fa59f 0 calc(50% + 3px), var(--line) 0);
-        border: 4px solid #5a3520;
+          linear-gradient(45deg, transparent calc(50% - 3px), var(--outline) 0 calc(50% + 3px), transparent 0),
+          linear-gradient(-45deg, var(--line) calc(50% - 3px), var(--outline) 0 calc(50% + 3px), var(--line) 0);
+        border: 4px solid var(--board-edge);
         border-radius: 50%;
       }
 
@@ -870,7 +870,7 @@
         width: calc(var(--s) + 2 * var(--edge, 28px));
         height: calc(var(--s) + 2 * var(--edge, 28px));
         fill: none;
-        stroke: #2a1b22;
+        stroke: var(--dark);
         stroke-width: 1.5;
         pointer-events: none;
       }
@@ -914,7 +914,7 @@
         text-align: end;
         background: var(--coral);
         border: 0;
-        border-radius: 6px;
+        border-radius: calc(6px * var(--round));
       }
 
       .names > .over > :last-child {
@@ -927,7 +927,7 @@
       }
 
       .round .arcs .used {
-        stroke: #a8e6dc;
+        stroke: var(--live);
       }
 
       .round .arcs .over {
@@ -1008,7 +1008,7 @@
         font-size: 16px;
         line-height: 1.2;
         background: var(--floor);
-        border-radius: 8px;
+        border-radius: calc(8px * var(--round));
         translate: calc(-50% - 50% * sin(var(--label))) calc(-50% + 50% * cos(var(--label)));
       }
 
@@ -1039,15 +1039,15 @@
         min-height: 0;
         padding: 0;
         color: var(--cream);
-        background: #2a1b22;
-        border: 2px solid #d9b48a;
+        background: var(--dark);
+        border: 2px solid var(--empty-edge);
         border-radius: 50%;
         box-shadow: none;
       }
 
       .round .ring :global(li:not(.out) > .empty) {
         background: var(--wall);
-        border: 2px dashed #7fa59f;
+        border: 2px dashed var(--outline);
       }
 
       .round .ring :global(li:not(.out) > button.empty)::before {
@@ -1065,7 +1065,7 @@
 
       .round .ring :global(li:not(.out) > button.place:hover) {
         color: var(--lamp);
-        background: #4a2c19;
+        background: var(--empty);
       }
 
       .round .ring :global(li:not(.out) > .place:focus-visible) {
@@ -1087,7 +1087,7 @@
 
       /* The brighter, the more it does. */
       .round .ring :global(li:not(.out) > :is(.active, .overload)) {
-        border-color: #a8e6dc;
+        border-color: var(--live);
       }
 
       .round .ring :global(li:not(.out) > .overload) {
@@ -1141,7 +1141,7 @@
         --out: calc(var(--p) / -2 - 14px);
         --size: 26px;
         padding: 2px;
-        background: #2a1b22;
+        background: var(--dark);
         border-radius: 50%;
       }
 
@@ -1338,8 +1338,8 @@
         font-weight: 700;
         line-height: 1.45;
         color: var(--cream);
-        background: #2a1b22;
-        border-radius: 6px 6px 0 0;
+        background: var(--dark);
+        border-radius: calc(6px * var(--round)) calc(6px * var(--round)) 0 0;
       }
     }
   }

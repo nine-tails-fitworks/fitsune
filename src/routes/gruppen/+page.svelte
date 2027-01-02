@@ -366,7 +366,7 @@
     font-size: 15px;
     line-height: 1.3;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .how[open] {
@@ -412,7 +412,7 @@
     margin-bottom: 8px;
     padding: 6px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .ended p {
@@ -453,7 +453,7 @@
     font-weight: 600;
     color: var(--cream);
     background: var(--wall);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .line {
@@ -497,7 +497,7 @@
     font-weight: 600;
     text-decoration: none;
     border: 2px solid;
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .open:hover {

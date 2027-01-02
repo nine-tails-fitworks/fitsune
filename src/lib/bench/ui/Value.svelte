@@ -43,7 +43,7 @@
     text-align: inherit;
     background: none;
     border: 0;
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
   }
 
   button {

@@ -400,7 +400,7 @@
     padding: 8px 12px;
     background: var(--floor);
     border-left: 5px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .draft p {
@@ -443,7 +443,7 @@
   li button {
     color: var(--cream);
     background: var(--floor);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   li button:hover {

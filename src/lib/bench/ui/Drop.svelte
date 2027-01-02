@@ -45,7 +45,7 @@
     text-align: start;
     background: var(--floor);
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     box-shadow: 0 6px 20px #000a;
   }
 
@@ -85,7 +85,7 @@
     width: 22px;
     font: 700 16px / 20px var(--numbers);
     color: var(--cream);
-    border: 1.5px solid #7fa59f;
+    border: 1.5px solid var(--outline);
     border-radius: 50%;
   }
 

@@ -171,7 +171,7 @@
     align-items: center;
     padding-left: 8px;
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .chosen a {
@@ -192,7 +192,7 @@
     color: var(--ink);
     list-style: none;
     background: var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
     cursor: pointer;
   }
 

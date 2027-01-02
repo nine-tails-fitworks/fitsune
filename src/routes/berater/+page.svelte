@@ -134,7 +134,7 @@
   .says {
     padding: 6px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .columns {
@@ -163,7 +163,7 @@
   .examples li {
     padding: 6px 14px 12px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .examples a {
@@ -236,7 +236,7 @@
     .mine {
       max-height: calc(100vh - 170px);
       overflow-y: auto;
-      border-radius: 10px;
+      border-radius: calc(10px * var(--round));
     }
   }
 </style>

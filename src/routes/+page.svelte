@@ -187,8 +187,8 @@
     color: var(--cream);
     text-decoration: none;
     background: var(--floor);
-    border: 2px solid #7fa59f;
-    border-radius: 8px;
+    border: 2px solid var(--outline);
+    border-radius: calc(8px * var(--round));
   }
 
   .ways .main {
@@ -223,7 +223,7 @@
     gap: 10px;
     min-height: 52px;
     text-decoration: none;
-    border-top: 1px solid #23151933;
+    border-top: 1px solid var(--hair);
   }
 
   .card li a:hover strong {
@@ -259,7 +259,7 @@
     text-decoration: none;
     background: var(--floor);
     border: 2px solid transparent;
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .popular a:hover {

@@ -53,7 +53,7 @@
     text-decoration: none;
     background: none;
     border: 0;
-    border-radius: 4px;
+    border-radius: calc(4px * var(--round));
     outline-offset: -3px;
   }
 

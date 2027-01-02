@@ -78,7 +78,7 @@
   }
 
   tr {
-    border-top: 1px solid #c9a97c;
+    border-top: 1px solid var(--paper-line);
   }
 
   .yes {

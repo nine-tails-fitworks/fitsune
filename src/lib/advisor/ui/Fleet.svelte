@@ -73,7 +73,7 @@
   section {
     padding: 6px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .top {

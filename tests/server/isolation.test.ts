@@ -49,7 +49,7 @@ const NO_ACCESS = JSON.stringify({ id: `structure:${STRUCTURE}`, name: '', at: n
 /** What answers without a session. Every other route sends a guest to the start page. */
 const OPEN = [
   'GET /', 'GET /datenschutz', 'GET /ueber', 'GET /health', 'GET /werkbank', 'GET /flotte', 'GET /bibliothek', 'GET /daten/[version]/[file]', 'GET /teilen/[token]', 'POST /preise',
-  'POST /sprache', 'POST /auth/login', 'GET /auth/callback', 'GET /auth/abgelehnt', 'POST /auth/abgelehnt?/delete',
+  'POST /sprache', 'POST /design', 'POST /auth/login', 'GET /auth/callback', 'GET /auth/abgelehnt', 'POST /auth/abgelehnt?/delete',
   // Not there for anybody but the operator, whether logged in or not.
   'GET /konto/zugang', ...['open', 'close', 'search', 'add', 'remove'].map((action) => `POST /konto/zugang?/${action}`),
 ];
@@ -102,6 +102,7 @@ const ROUTES: Entry[] = [
   { route: 'GET /ueber', guest: open, other: open },
   { route: 'GET /health', guest: open, other: open },
   { route: 'POST /sprache', guest: at(303, { fields: () => ({ sprache: 'de' }) }), other: at(303, { fields: () => ({ sprache: 'de' }) }) },
+  { route: 'POST /design', guest: at(303, { fields: () => ({ design: 'central' }) }), other: at(303, { fields: () => ({ design: 'central' }) }) },
   { route: 'GET /werkbank', guest: [open, at(303, { path: (ids) => `/werkbank?frage=${ids.question}&vorschlag=F1` }), at(303, { path: (ids) => `/werkbank?schiff=${ids.ship}` }), at(303, { path: (ids) => `/werkbank?spiel=7&charakter=${ids.character}` })], other: [open, at(404, { path: (ids) => `/werkbank?frage=${ids.question}&vorschlag=F1` }), at(404, { path: (ids) => `/werkbank?schiff=${ids.ship}` }), at(404, { path: (ids) => `/werkbank?spiel=7&charakter=${ids.character}` })] },
   // Another pilot than an own one is dropped from the address.
   { route: 'GET /bibliothek', guest: [open, at(307, { path: () => `/bibliothek?pilot=${MARA}` })], other: [open, at(307, { path: () => `/bibliothek?pilot=${MARA}` })] },

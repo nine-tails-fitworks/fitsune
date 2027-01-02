@@ -696,7 +696,7 @@
     line-height: 1.35;
     background: var(--floor);
     border: 1.5px solid var(--lamp);
-    border-radius: 14px;
+    border-radius: calc(14px * var(--round));
   }
 
   .active a:hover > span:first-child {
@@ -765,7 +765,7 @@
 
   .list {
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   table {
@@ -841,8 +841,8 @@
 
   .period {
     display: flex;
-    border: 2px solid #7fa59f;
-    border-radius: 8px;
+    border: 2px solid var(--outline);
+    border-radius: calc(8px * var(--round));
   }
 
   .period a {
@@ -857,11 +857,11 @@
   }
 
   .period a:first-child {
-    border-radius: 6px 0 0 6px;
+    border-radius: calc(6px * var(--round)) 0 0 calc(6px * var(--round));
   }
 
   .period a:last-child {
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 calc(6px * var(--round)) calc(6px * var(--round)) 0;
   }
 
   .period a:hover {
@@ -925,7 +925,7 @@
     max-width: 640px;
     padding: 12px 16px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .nothing :is(p, ul) {
@@ -1093,7 +1093,7 @@
       color: inherit;
       background: var(--floor);
       border: 2px solid var(--lamp);
-      border-radius: 10px;
+      border-radius: calc(10px * var(--round));
       box-shadow: 0 6px 20px #000a;
     }
 

@@ -47,7 +47,7 @@
     color: var(--cream);
     background: var(--floor);
     border: 3px solid var(--line);
-    border-radius: 12px;
+    border-radius: calc(12px * var(--round));
   }
 
   .wide {

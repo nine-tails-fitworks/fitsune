@@ -68,12 +68,12 @@
   .split > button {
     width: 44px;
     padding: 0 8px;
-    border-radius: 8px 0 0 8px;
+    border-radius: calc(8px * var(--round)) 0 0 calc(8px * var(--round));
   }
 
   .split > :global(.arrow) {
     margin-left: -2px;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 calc(8px * var(--round)) calc(8px * var(--round)) 0;
   }
 
   ol {

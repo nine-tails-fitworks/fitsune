@@ -66,7 +66,7 @@
   section {
     padding: 8px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   p {
@@ -88,11 +88,11 @@
     line-height: 1.25;
     background: var(--wall);
     border-left: 5px solid var(--lamp);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   .lost {
-    border-left-color: #7fa59f;
+    border-left-color: var(--outline);
   }
 
   li b {

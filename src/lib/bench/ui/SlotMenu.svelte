@@ -133,7 +133,7 @@
   button:not(:hover, form > button) {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   button[aria-pressed='true']:not(:hover) {

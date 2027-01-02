@@ -32,7 +32,7 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    background: #2a1b22;
+    background: var(--dark);
     border: 1px solid var(--cream);
     border-radius: 50%;
   }
@@ -43,14 +43,14 @@
   }
 
   .passive {
-    stroke: #a8e6dc;
-    border-color: #a8e6dc;
+    stroke: var(--live);
+    border-color: var(--live);
   }
 
   .active {
     fill: var(--ink);
     stroke: var(--ink);
-    background: #a8e6dc;
+    background: var(--live);
     border-color: var(--ink);
   }
 
@@ -70,7 +70,7 @@
   }
 
   .mutated {
-    fill: #a8e6dc;
+    fill: var(--live);
     stroke: none;
   }
 </style>

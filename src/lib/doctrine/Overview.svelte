@@ -131,8 +131,8 @@
 
   details {
     padding: 0 10px;
-    border: 2px solid #c9a97c;
-    border-radius: 8px;
+    border: 2px solid var(--paper-line);
+    border-radius: calc(8px * var(--round));
   }
 
   summary {

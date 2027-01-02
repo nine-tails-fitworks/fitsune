@@ -7,9 +7,11 @@ import { onlyListed } from './lib/server/access.ts';
 import { checkOwner } from './lib/server/advisor/shares.ts';
 import { COOKIE_OPTIONS, readSession, SESSION_COOKIE } from './lib/server/auth/sessions.ts';
 import { watchErrors } from './lib/server/alert.ts';
+import { CHOICE_OPTIONS, pathOf, THEME_COOKIE } from './lib/server/choices.ts';
 import { getConfig, isLocal } from './lib/server/config.ts';
 import { asChange, closeDb, getDb, isLockTimeout } from './lib/server/db.ts';
 import { texts } from './lib/i18n.ts';
+import { THEME_PARAM, themeInLink, themeOf } from './lib/theme.ts';
 import { inLanguage, LANGUAGE_COOKIE } from './lib/server/language.ts';
 import { networkOf } from './lib/server/limits.ts';
 import { errorCode, log } from './lib/server/log.ts';
@@ -55,10 +57,10 @@ const PUBLIC_ROUTE = '/daten/[version]/[file]';
  * Open to everybody also when only listed players may in: the start page, the login, what the law asks for and the files of
  * the app. Every other route is closed then without a session, a new one too.
  */
-const OPEN_ROUTES = ['/', '/auth/login', '/auth/callback', '/auth/logout', '/auth/abgelehnt', '/health', PUBLIC_ROUTE, '/datenschutz', '/ueber', '/sprache'];
+const OPEN_ROUTES = ['/', '/auth/login', '/auth/callback', '/auth/logout', '/auth/abgelehnt', '/health', PUBLIC_ROUTE, '/datenschutz', '/ueber', '/sprache', '/design'];
 
 // These wait for no lock.
-const WITHOUT_LOCKS = ['/sync', '/preise', '/auth/login', '/sprache'];
+const WITHOUT_LOCKS = ['/sync', '/preise', '/auth/login', '/sprache', '/design'];
 /**
  * Two changes of one visitor at once, because each can wait for a lock with a connection in the hand. 27 more wait, less
  * long than PostgreSQL waits for a lock, see db.ts.
@@ -90,15 +92,21 @@ export const init: ServerInit = () => {
 
 export const handle: Handle = (input) =>
   inLanguage(input.event.cookies.get(LANGUAGE_COOKIE), input.event.request.headers.get('accept-language'), (lang) =>
-    answer({ ...input, resolve: (event) => input.resolve(event, { transformPageChunk: ({ html }) => html.replace('%fitsune.lang%', lang).replace('%fitsune.lang%', lang) }) }));
+    answer({ ...input, resolve: (event) => input.resolve(event, { transformPageChunk: ({ html }) => html.replace('%fitsune.lang%', lang).replace('%fitsune.lang%', lang).replace('%fitsune.theme%', themeOf(input.event.cookies.get(THEME_COOKIE))) }) }));
 
 const answer: Handle = async ({ event, resolve }) => {
   const { origin, sso } = getConfig();
   const { request, cookies, locals } = event;
   locals.session = null;
   let response: Response;
-  // SvelteKit checks only the content types of forms.
-  if (!SAFE_METHODS.includes(request.method) && request.headers.get('origin') !== origin.origin) {
+  const theme = event.isDataRequest || request.method !== 'GET' ? undefined : themeInLink(event.url);
+  if (theme) {
+    // Keeps what the link asks for, and goes on without it: the address may be passed on or be kept for after the login.
+    const to = new URL(event.url);
+    to.searchParams.delete(THEME_PARAM);
+    response = new Response(null, { status: 303, headers: { location: pathOf(to), 'set-cookie': cookies.serialize(THEME_COOKIE, theme, CHOICE_OPTIONS) } });
+    // SvelteKit checks only the content types of forms.
+  } else if (!SAFE_METHODS.includes(request.method) && request.headers.get('origin') !== origin.origin) {
     response = text(TEXTS.strange, { status: 403 });
   } else {
     try {

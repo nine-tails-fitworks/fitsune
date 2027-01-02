@@ -11,15 +11,15 @@ afterAll(() => world?.stop());
 const page = async (headers: Record<string, string>) => (await world.app.client().fetch('/', { headers })).text();
 
 test('the browser says the language, and the choice counts more', async () => {
-  expect(await page({ 'accept-language': 'de-DE,de' })).toMatch(/<html lang="de" data-language="de">[^]*Ohne Anmeldung ausprobieren/);
-  expect(await page({ 'accept-language': 'en-US,en' })).toMatch(/<html lang="en" data-language="en">[^]*Try it without logging in/);
+  expect(await page({ 'accept-language': 'de-DE,de' })).toMatch(/<html lang="de" data-language="de" data-theme="werkstatt">[^]*Ohne Anmeldung ausprobieren/);
+  expect(await page({ 'accept-language': 'en-US,en' })).toMatch(/<html lang="en" data-language="en" data-theme="werkstatt">[^]*Try it without logging in/);
   const client = world.app.client();
   const chosen = await client.fetch('/sprache', { method: 'POST', headers: { referer: `${world.app.url}/bibliothek?schiff=587` }, body: new URLSearchParams({ sprache: 'en' }) });
   expect([chosen.status, chosen.headers.get('location')]).toEqual([303, '/bibliothek?schiff=587']);
   expect(chosen.headers.getSetCookie().join()).toMatch(/^sprache=en;(?=.*HttpOnly)(?=.*Secure)(?=.*SameSite=Lax)/i);
   expect((await client.fetch('/sprache', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status).toBe(400);
   // The client asks for German.
-  expect(await (await client.fetch('/')).text()).toContain('<html lang="en" data-language="en">');
+  expect(await (await client.fetch('/')).text()).toContain('<html lang="en" data-language="en" ');
   expect(await (await client.fetch('/gibt-es-nicht')).text()).toContain('Page not found');
 });
 

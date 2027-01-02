@@ -437,7 +437,7 @@
   section {
     padding: 8px 12px 10px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .tip {
@@ -450,7 +450,7 @@
     padding: 6px 10px;
     background: var(--wall);
     border: 2px solid transparent;
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .tip.found {
@@ -516,7 +516,7 @@
   button[aria-pressed='false']:not(:hover) {
     color: var(--cream);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
   }
 
   /* Not only by its colour. */

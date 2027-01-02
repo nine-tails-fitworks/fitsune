@@ -381,7 +381,7 @@
     padding: 6px 10px;
     line-height: 1.25;
     background: var(--wall);
-    border-radius: 6px;
+    border-radius: calc(6px * var(--round));
   }
 
   li.off {
@@ -428,9 +428,9 @@
   }
 
   button[aria-disabled='true'] {
-    color: #a9c9c2;
+    color: var(--muted);
     background: var(--wall);
-    border-color: #7fa59f;
+    border-color: var(--outline);
     border-style: dashed;
     cursor: default;
   }
@@ -451,6 +451,6 @@
   .changes {
     padding: 6px;
     background: var(--wall);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 </style>

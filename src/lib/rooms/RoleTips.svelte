@@ -68,7 +68,7 @@
     pointer-events: none;
     background: var(--floor);
     border: 2px solid var(--lamp);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     box-shadow: 0 6px 20px #000a;
   }
 

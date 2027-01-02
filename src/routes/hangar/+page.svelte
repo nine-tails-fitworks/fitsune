@@ -224,7 +224,7 @@
   .singles li {
     display: flex;
     gap: 8px;
-    border-top: 1px solid #0003;
+    border-top: 1px solid var(--hair);
   }
 
   .singles .open {

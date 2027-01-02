@@ -156,7 +156,7 @@
     gap: 6px;
     padding: 10px 14px 14px;
     background: var(--floor);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .ask > label {
@@ -205,7 +205,7 @@
     height: 6px;
     margin-top: 6px;
     background: var(--lamp);
-    border-radius: 3px;
+    border-radius: calc(3px * var(--round));
     content: '';
     animation: run 0.9s ease-in-out infinite alternate;
   }
@@ -238,7 +238,7 @@
   }
 
   fieldset label:has(:disabled) {
-    color: #a9bfbb;
+    color: var(--muted);
   }
 
   input[type='radio'] {
@@ -302,7 +302,7 @@
     padding: 4px 9px;
     background: var(--wall);
     border: 1px solid var(--lamp);
-    border-radius: 8px;
+    border-radius: calc(8px * var(--round));
   }
 
   .chips button:hover span {

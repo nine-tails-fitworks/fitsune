@@ -11,7 +11,7 @@
     margin: 8px 0;
     padding: 6px 12px;
     background: var(--wall);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     scroll-margin: 8px;
   }
 

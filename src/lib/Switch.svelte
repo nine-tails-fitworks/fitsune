@@ -24,7 +24,7 @@
     margin-right: 6px;
     vertical-align: -3px;
     border: 2px solid;
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   span::after {
@@ -43,8 +43,8 @@
   }
 
   [aria-checked='false'] {
-    color: var(--ink);
+    color: var(--print);
     background: transparent;
-    border-color: var(--ink);
+    border-color: var(--print);
   }
 </style>
