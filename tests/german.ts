@@ -44,7 +44,8 @@ export function wordsOf(file: string): { outside: string[]; inside: Record<strin
 export const wordsIn = (text: string) => (text.match(/(?<![\w/=?&#.-])\p{L}{3,}(?![\w/=]|-\p{L})/gu) ?? []).map((word) => word.toLowerCase());
 /** Every word that stands in the German texts and in none of the English ones. */
 export function germanWords(): Set<string> {
-  const [german, english] = [new Set<string>(), new Set<string>()];
+  // Stations are called "Caldari Navy Assembly Plant".
+  const [german, english] = [new Set<string>(), new Set(['plant'])];
   for (const file of files) {
     const { outside, inside } = wordsOf(file);
     const all = { de: inside.de ?? [], en: inside.en ?? [] };
