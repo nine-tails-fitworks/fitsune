@@ -76,13 +76,28 @@ test('with the keyboard: open, join, appoint, dismiss and leave', async ({ page,
 
   await page.reload();
   const row = page.getByRole('listitem').filter({ hasText: 'Milo Testpilot' }).first();
-  await row.getByRole('button', { name: /^FC ernennen ?: Milo Testpilot$/ }).focus();
+  // What a role may do is said before it is given, to the pointer and to the keyboard.
+  const tip = page.locator('.tip');
+  await row.getByRole('button', { name: /^Moderator ernennen/ }).hover();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('Kümmert sich nur um die Leute, nicht um Doktrinen.');
+  const [above, button] = [await tip.boundingBox(), await row.getByRole('button', { name: /^Moderator ernennen/ }).boundingBox()];
+  expect(above!.y + above!.height).toBeLessThanOrEqual(button!.y);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rollen-${page.viewportSize()!.width}.png` });
+  await sound(page);
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await row.getByRole('button', { name: /^Moderator ernennen/ }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(row.getByRole('button', { name: /^FC ernennen ?: Milo Testpilot$/ })).toBeFocused();
+  await expect(tip).toContainText('Plant die Fits und sieht, wer sie fliegen kann.');
   await page.keyboard.press('Enter');
   const back = row.getByRole('button', { name: /^FC abberufen ?: Milo Testpilot$/ });
   await expect(back).toBeVisible();
   // The same button, so that the keyboard goes on from there.
   await expect(back).toBeFocused();
-  await expect(back).toHaveAttribute('title', 'ernannt von Lotte Testpilot');
+  await expect(back).toHaveAccessibleDescription(/ernannt von Lotte Testpilot$/);
   await expect(page.getByRole('region', { name: 'Einträge' })).toContainText('Milo Testpilot');
   await sound(page);
   await page.keyboard.press('Enter');

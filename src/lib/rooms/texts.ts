@@ -2,7 +2,7 @@
 import { locale, tag, texts } from '../i18n.ts';
 
 export type RoomKind = 'corporation' | 'alliance' | 'friends';
-type Right = 'read' | 'fc' | 'manager' | 'moderator' | 'lead';
+export type Right = 'read' | 'fc' | 'manager' | 'moderator' | 'lead';
 /** What can be appointed. Leading comes from EVE, or from owning the circle. */
 export type Role = 'fc' | 'manager' | 'moderator';
 
@@ -82,6 +82,22 @@ export const MAY: Record<Right, string> = texts({
     manager: 'May do everything an FC may do, publishes and deletes doctrines and sees the log.',
     moderator: 'Sees who takes part and bans characters.',
     lead: 'May do everything, including appointing people and lifting every ban.',
+  },
+});
+
+/** The same in short, beside the buttons that give a role. */
+export const TIPS: Record<Exclude<Right, 'read'>, string> = texts({
+  de: {
+    fc: 'Plant die Fits und sieht, wer sie fliegen kann.',
+    manager: 'Wie ein FC, entscheidet aber zusätzlich, welche Doktrin gilt.',
+    moderator: 'Kümmert sich nur um die Leute, nicht um Doktrinen. Andere Moderatoren und die Leitung kann er nicht sperren. Sperren der Leitung kann er auch nicht aufheben.',
+    lead: 'In der Corp der CEO und die Direktoren, in der Allianz CEO und Direktoren der führenden Corp, im Freundeskreis der Ersteller. Sie darf alles.',
+  },
+  en: {
+    fc: 'Plans the fits and sees who can fly them.',
+    manager: 'Like an FC, and also decides which doctrine is valid.',
+    moderator: 'Looks after the people only, not after doctrines. Cannot ban other moderators or the lead, and cannot lift a ban of the lead.',
+    lead: 'In a corp the CEO and the directors, in an alliance the CEO and directors of the executor corp, in a circle of friends whoever made it. May do everything.',
   },
 });
 

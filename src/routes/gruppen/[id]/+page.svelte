@@ -142,8 +142,9 @@
   import { timeText } from '../../../lib/clock.svelte.ts';
   import Shares from '../../../lib/rooms/Shares.svelte';
   import Named from '../../../lib/rooms/Named.svelte';
+  import RoleTips from '../../../lib/rooms/RoleTips.svelte';
   import Lead, { type LeadChoice } from '../../../lib/rooms/Lead.svelte';
-  import { KINDS, leaders, MAY, RIGHTS, ROOM_TEXTS, why, type Role, type RoomKind } from '../../../lib/rooms/texts.ts';
+  import { KINDS, leaders, MAY, RIGHTS, ROOM_TEXTS, TIPS, why, type Role, type RoomKind } from '../../../lib/rooms/texts.ts';
 
   type Member = {
     id: number; name: string; isLead: boolean; isModerator: boolean;
@@ -355,13 +356,13 @@
               <button class="danger">{TEXTS.endAll(name)}</button>
             </form>
           {/each}
-          <ul>
+          <RoleTips><ul>
             {#each all as { id, name, isLead, isModerator, appointments } (id)}
               <li class="line">
                 <strong>{name}</strong>
                 <div class="roles">
-                  {#if isLead}<span class="right">{RIGHTS.lead}</span>{/if}
-                  {#if isModerator && appointments.length === 0}<span class="right">{RIGHTS.moderator}</span>{/if}
+                  {#if isLead}<span class="right" data-role="lead">{RIGHTS.lead}</span>{/if}
+                  {#if isModerator && appointments.length === 0}<span class="right" data-role="moderator">{RIGHTS.moderator}</span>{/if}
                   {#each ['fc', 'manager', 'moderator'] as const as role (role)}
                     {const has = $derived(appointments.find((one) => one.role === role))}
                     {const by = $derived(has && TEXTS.appointedBy(has.by?.name ?? ROOM_TEXTS.gone, has.byLeft && has.by !== null))}
@@ -369,10 +370,11 @@
                       <form method="post" action={has ? '?/dismiss' : '?/appoint'} {@attach enhance(inPlace)}>
                         <input type="hidden" name="character" value={id} />
                         <input type="hidden" name="role" value={role} />
-                        <button class={has ? 'has' : 'quiet'} title={by} aria-label="{has ? TEXTS.dismiss[role] : TEXTS.appoint[role]}: {name}">{has ? '✓ ' : ''}{TEXTS.roles[role]}</button>
+                        <button class={has ? 'has' : 'quiet'} data-role={role} data-by={by} aria-describedby="role-{id}-{role}" aria-label="{has ? TEXTS.dismiss[role] : TEXTS.appoint[role]}: {name}">{has ? '✓ ' : ''}{TEXTS.roles[role]}</button>
+                        <span hidden id="role-{id}-{role}">{TIPS[role]} {by}</span>
                       </form>
                     {:else if has}
-                      <span class="right" title={by}>{TEXTS.roles[role]}</span>
+                      <span class="right" data-role={role} data-by={by}>{TEXTS.roles[role]}</span>
                     {/if}
                   {/each}
                   {#if !isLead && (leads || !isModerator)}
@@ -384,7 +386,7 @@
                 </div>
               </li>
             {/each}
-          </ul>
+          </ul></RoleTips>
           {#if data.without > 0}<p>{TEXTS.without(data.without)}</p>{/if}
           {#if data.bans}
             <details open={form?.what === 'ban'}>

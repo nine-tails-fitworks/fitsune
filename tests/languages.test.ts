@@ -20,7 +20,7 @@ test('no German stands outside of the texts, none in the English ones, and nothi
   const words = germanWords();
   expect(words.size).toBeGreaterThan(1000);
   /** The short words of a table are the same in both. What begins small is an address or a kind. */
-  const isWord = (text: string) => /^\p{Lu}/u.test(text) && !/^(Therm|Kin|Exp)$/.test(text) && wordsIn(text).some((word) => words.has(word));
+  const isWord = (text: string) => /^\p{Lu}/u.test(text) && !/^(Therm|Kin|Exp)$|Assembly Plant$/.test(text) && wordsIn(text).some((word) => words.has(word));
   for (const file of files) {
     const { outside, inside } = wordsOf(file);
     const found = [
