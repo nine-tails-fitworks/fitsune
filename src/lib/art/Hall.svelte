@@ -85,7 +85,7 @@
     padding: 6px 16px 8px;
     background: var(--floor);
     border: 3px solid var(--line);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
   }
 
   .content :global(.fox) {

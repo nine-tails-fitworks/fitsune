@@ -19,6 +19,8 @@ import { placesEach } from './lib/server/places.ts';
 
 const TEXTS = texts({
   de: {
+    title: 'Fitsune: die Werkstatt für EVE-Online-Fittings',
+    about: 'Fits bauen und mit deinen Skills durchrechnen, echte Fits finden, günstig einkaufen und Doktrinen mit Corp, Allianz und Freunden teilen.',
     strange: 'Diese Anfrage kam nicht von Fitsune.',
     busy: 'Das ging gerade nicht. Versuche es gleich noch einmal.',
     down: 'Fitsune ist gerade nicht erreichbar. Versuche es gleich noch einmal.',
@@ -26,6 +28,8 @@ const TEXTS = texts({
     broken: (id: string) => `Interner Fehler (Nummer ${id})`,
   },
   en: {
+    title: 'Fitsune: the workshop for EVE Online fittings',
+    about: 'Build fits and calculate them with your own skills, find fits that were really flown, buy them cheaply and share doctrines with corporation, alliance and friends.',
     strange: 'This request did not come from Fitsune.',
     busy: 'That did not work just now. Try again in a moment.',
     down: 'Fitsune cannot be reached right now. Try again in a moment.',
@@ -90,8 +94,11 @@ export const init: ServerInit = () => {
 };
 
 export const handle: Handle = (input) =>
-  inLanguage(input.event.cookies.get(LANGUAGE_COOKIE), input.event.request.headers.get('accept-language'), (lang) =>
-    answer({ ...input, resolve: (event) => input.resolve(event, { transformPageChunk: ({ html }) => html.replace('%fitsune.lang%', lang).replace('%fitsune.lang%', lang).replace('%fitsune.theme%', themeOf(input.event.cookies.get(THEME_COOKIE))) }) }));
+  inLanguage(input.event.cookies.get(LANGUAGE_COOKIE), input.event.request.headers.get('accept-language'), (lang) => {
+    // What src/app.html leaves open.
+    const head: Record<string, string> = { lang, theme: themeOf(input.event.cookies.get(THEME_COOKIE)), origin: getConfig().origin.origin, title: TEXTS.title, about: TEXTS.about };
+    return answer({ ...input, resolve: (event) => input.resolve(event, { transformPageChunk: ({ html }) => html.replace(/%fitsune\.(\w+)%/g, (whole, key: string) => head[key] ?? whole) }) });
+  });
 
 const answer: Handle = async ({ event, resolve }) => {
   const { origin, sso } = getConfig();
